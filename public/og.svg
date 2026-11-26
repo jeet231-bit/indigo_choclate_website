@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <defs>
+    <radialGradient id="g" cx="70%" cy="20%" r="80%">
+      <stop offset="0%" stop-color="#4a2d1a"/>
+      <stop offset="55%" stop-color="#26170e"/>
+      <stop offset="100%" stop-color="#150c08"/>
+    </radialGradient>
+    <radialGradient id="gloss" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#C9A45C" stop-opacity="0.30"/>
+      <stop offset="100%" stop-color="#C9A45C" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#g)"/>
+  <ellipse cx="300" cy="520" rx="420" ry="150" fill="url(#gloss)"/>
+  <text x="80" y="120" font-family="Helvetica, Arial, sans-serif" font-size="15" letter-spacing="7" fill="#C9A45C">KOCHI · EST. 2019</text>
+  <text x="76" y="330" font-family="Georgia, 'Times New Roman', serif" font-size="118" fill="#F6EDE1">Kaaru</text>
+  <text x="80" y="392" font-family="Georgia, serif" font-size="40" font-style="italic" fill="#E8D6C2">Chocolate, made unhurried.</text>
+  <line x1="80" y1="440" x2="420" y2="440" stroke="#C9A45C" stroke-opacity="0.5"/>
+  <text x="80" y="486" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#E8D6C2" opacity="0.72">Single-origin cocoa from the Idukki hills</text>
+  <g opacity="0.92" transform="translate(880 250)">
+    <rect x="0" y="0" width="200" height="210" rx="10" fill="#4a2d1a"/>
+    <rect x="9" y="9" width="182" height="192" rx="6" fill="none" stroke="#000" stroke-opacity="0.35"/>
+    <path d="M70 9v192M130 9v192M9 70h182M9 140h182" stroke="#1a0f09" stroke-width="4" stroke-opacity="0.6"/>
+  </g>
+</svg>

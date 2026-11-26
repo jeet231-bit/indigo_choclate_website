@@ -1,0 +1,16 @@
+{
+  "generatedFor": "Marketplace feed (Amazon / Flipkart) — sample data, replace before listing",
+  "currency": "INR",
+  "gstIncluded": true,
+  "items": [
+    { "sku": "KAA-SO-70-80", "title": "Idukki 70% Dark Bar", "price": 480, "gst": 18, "hsn": "18069010", "weight": "80 g", "url": "/product/idukki-70-dark-bar" },
+    { "sku": "KAA-SB-SSC-09", "title": "Sea Salt Caramel Bonbons", "price": 1150, "gst": 18, "hsn": "18063100", "weight": "135 g", "url": "/product/sea-salt-caramel-bonbons" },
+    { "sku": "KAA-NP-PIS-80", "title": "Pistachio Praline Bar", "price": 560, "gst": 18, "hsn": "18063200", "weight": "80 g", "url": "/product/pistachio-praline-bar" },
+    { "sku": "KAA-GF-HAM-16", "title": "The Festive Hamper", "price": 2450, "gst": 18, "hsn": "18069090", "weight": "410 g", "url": "/product/festive-gift-hamper" },
+    { "sku": "KAA-SO-SF-80", "title": "Sugar-free 78% Dark Bar", "price": 520, "gst": 18, "hsn": "18069010", "weight": "80 g", "url": "/product/sugar-free-dark-bar" },
+    { "sku": "KAA-GF-COR-CUSTOM", "title": "Corporate Box", "price": 1650, "gst": 18, "hsn": "18069090", "weight": "320 g", "url": "/product/corporate-box-custom" },
+    { "sku": "KAA-SB-RRB-06", "title": "Raspberry & Rose Bonbons", "price": 890, "gst": 18, "hsn": "18063100", "weight": "90 g", "url": "/product/raspberry-rose-bonbons" },
+    { "sku": "KAA-NP-HAZ-80", "title": "Hazelnut Crunch Bar", "price": 540, "gst": 18, "hsn": "18063200", "weight": "80 g", "url": "/product/hazelnut-crunch-bar" },
+    { "sku": "KAA-GF-BLD-09", "title": "Build Your Own Box", "price": 1250, "gst": 18, "hsn": "18069090", "weight": "190 g", "url": "/product/nine-piece-custom-box" }
+  ]
+}
