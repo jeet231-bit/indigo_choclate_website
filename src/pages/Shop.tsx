@@ -4,7 +4,7 @@ import { products, formatINR, dietFacts, type Product } from '../data/products'
 import { collections } from '../data/site'
 import { ProductCard, MaskLines, Reveal } from '../components/UI'
 import { PageMeta } from '../lib/seo'
-import { cn, prefersReduced } from '../lib/motion'
+import { prefersReduced } from '../lib/motion'
 
 const dietOptions = [
   { id: 'vegan', label: 'Vegan' },
@@ -19,6 +19,11 @@ const occasions = [
   { id: 'festive', label: 'Festive' },
   { id: 'corporate', label: 'Corporate' },
 ] as const
+
+/** Cocoa percentages actually on the table, lowest first. */
+const cocoaOptions = Array.from(new Set(products.map((p) => p.cocoa).filter((c): c is number => c != null))).sort(
+  (a, b) => a - b,
+)
 
 const priceBands = [
   { id: 'u600', label: 'Under ₹600', test: (p: Product) => p.price < 600 },
@@ -35,6 +40,21 @@ export default function Shop() {
   const [band, setBand] = useState<string | null>(null)
   const [sort, setSort] = useState<'featured' | 'low' | 'high'>('featured')
   const [showFilters, setShowFilters] = useState(false)
+  const cocoaParam = Number(params.get('cocoa'))
+  const cocoa = Number.isFinite(cocoaParam) && cocoaParam > 0 ? cocoaParam : null
+
+  const pickCollection = (name: string) => {
+    setCollection(name)
+    setParams((p) => {
+      name ? p.set('collection', name) : p.delete('collection')
+      return p
+    })
+  }
+  const pickCocoa = (pct: number | null) =>
+    setParams((p) => {
+      pct == null ? p.delete('cocoa') : p.set('cocoa', String(pct))
+      return p
+    })
 
   const toggle = (list: string[], set: (v: string[]) => void, id: string) => {
     const next = list.includes(id) ? list.filter((x) => x !== id) : [...list, id]
@@ -50,6 +70,7 @@ export default function Shop() {
   const filtered = useMemo(() => {
     let list = products.slice()
     if (collection) list = list.filter((p) => p.collection === collection)
+    if (cocoa != null) list = list.filter((p) => p.cocoa === cocoa)
     if (diets.length)
       list = list.filter((p) => {
         const f = dietFacts(p)
@@ -65,9 +86,9 @@ export default function Shop() {
     if (sort === 'low') list.sort((a, b) => a.price - b.price)
     if (sort === 'high') list.sort((a, b) => b.price - a.price)
     return list
-  }, [collection, diets, occasion, band, sort])
+  }, [collection, cocoa, diets, occasion, band, sort])
 
-  const activeCount = (collection ? 1 : 0) + diets.length + occasion.length + (band ? 1 : 0)
+  const activeCount = (collection ? 1 : 0) + (cocoa != null ? 1 : 0) + diets.length + occasion.length + (band ? 1 : 0)
 
   const reset = () => {
     setCollection('')
@@ -98,180 +119,184 @@ export default function Shop() {
         </div>
       </header>
 
-      <div className="sticky top-[var(--header-h)] z-30 border-y border-cocoa/12 bg-cream/92 text-cocoa backdrop-blur-xl">
-        <div className="shell pad-x flex items-center gap-3 overflow-x-auto py-3" style={{ scrollbarWidth: 'none' }}>
-          <button className="chip shrink-0" data-active={collection === ''} onClick={() => setCollection('')}>
-            All
-          </button>
-          {collections.map((c) => (
+      {/* one row of filter chips, sticky under the header; wraps instead of scrolling sideways */}
+      <div className="sticky top-[var(--header-h)] z-30 border-y border-cocoa/12 bg-cream/95 pad-x text-cocoa backdrop-blur-xl on-cream">
+        <div className="shop-frame">
+          <div className="flex flex-wrap items-center gap-2 py-3">
             <button
-              key={c.slug}
-              className="chip shrink-0"
-              data-active={collection === c.name}
-              aria-pressed={collection === c.name}
-              onClick={() => setCollection(collection === c.name ? '' : c.name)}
+              className="chip !min-h-[36px] !px-3.5 !text-[0.72rem]"
+              data-active={showFilters}
+              onClick={() => setShowFilters((v) => !v)}
+              aria-expanded={showFilters}
+              aria-controls="shop-filters"
             >
-              {c.name}
+              Filters{activeCount > 0 ? ` · ${activeCount}` : ''}
             </button>
-          ))}
-          <span className="mx-1 h-5 w-px shrink-0 bg-cocoa/15" />
-          {dietOptions.slice(0, 3).map((d) => (
-            <button
-              key={d.id}
-              className="chip shrink-0"
-              data-active={diets.includes(d.id)}
-              aria-pressed={diets.includes(d.id)}
-              onClick={() => toggle(diets, setDiets, d.id)}
-            >
-              {d.label}
-            </button>
-          ))}
-          <button
-            className="chip shrink-0 lg:hidden"
-            data-active={showFilters}
-            onClick={() => setShowFilters((v) => !v)}
-            aria-expanded={showFilters}
-          >
-            Filters {activeCount > 0 && `(${activeCount})`}
-          </button>
-          <div className="ml-auto hidden shrink-0 items-center gap-2 lg:flex">
-            <label htmlFor="sort" className="text-[0.7rem] text-cocoa/50">
-              Sort
-            </label>
-            <select
-              id="sort"
-              value={sort}
-              onChange={(e) => setSort(e.target.value as typeof sort)}
-              className="field !min-h-[38px] !w-auto !rounded-full !border-cocoa/18 !py-1 !text-[0.74rem]"
-            >
-              <option value="featured">Featured</option>
-              <option value="low">Price: low to high</option>
-              <option value="high">Price: high to low</option>
-            </select>
+            <span className="hidden h-5 w-px bg-cocoa/15 sm:block" aria-hidden />
+            <div className="hidden flex-wrap items-center gap-2 sm:flex">
+              <button
+                className="chip !min-h-[36px] !px-3.5 !text-[0.72rem]"
+                data-active={collection === ''}
+                onClick={() => pickCollection('')}
+              >
+                All
+              </button>
+              {collections.map((c) => (
+                <button
+                  key={c.slug}
+                  className="chip !min-h-[36px] !px-3.5 !text-[0.72rem]"
+                  data-active={collection === c.name}
+                  aria-pressed={collection === c.name}
+                  onClick={() => pickCollection(collection === c.name ? '' : c.name)}
+                >
+                  {c.name}
+                </button>
+              ))}
+            </div>
+            <div className="ml-auto flex items-center gap-2">
+              <label htmlFor="sort" className="text-[0.7rem] text-cocoa/50">
+                Sort
+              </label>
+              <select
+                id="sort"
+                value={sort}
+                onChange={(e) => setSort(e.target.value as typeof sort)}
+                className="field !min-h-[36px] !w-auto !rounded-full !border-cocoa/18 !py-1 !pl-3 !pr-2 !text-[0.72rem]"
+              >
+                <option value="featured">Featured</option>
+                <option value="low">Price: low to high</option>
+                <option value="high">Price: high to low</option>
+              </select>
+            </div>
           </div>
+
+          {showFilters && (
+            <div
+              id="shop-filters"
+              className="max-h-[60svh] overflow-y-auto border-t border-cocoa/10 pb-5 pt-4"
+              aria-label="Product filters"
+              role="region"
+            >
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                <fieldset className="sm:hidden">
+                  <legend className="mb-2 text-[0.74rem] font-semibold">Collection</legend>
+                  <div className="flex flex-wrap gap-2">
+                    {[{ slug: 'all', name: '' }, ...collections].map((c) => (
+                      <button
+                        key={c.slug}
+                        className="chip !min-h-[34px] !px-3 !text-[0.7rem]"
+                        data-active={collection === c.name}
+                        aria-pressed={collection === c.name}
+                        onClick={() => pickCollection(c.name)}
+                      >
+                        {c.name || 'All'}
+                      </button>
+                    ))}
+                  </div>
+                </fieldset>
+
+                <fieldset>
+                  <legend className="mb-2 text-[0.74rem] font-semibold">Cocoa %</legend>
+                  <div className="flex flex-wrap gap-2">
+                    {cocoaOptions.map((pct) => (
+                      <button
+                        key={pct}
+                        className="chip !min-h-[34px] !px-3 !text-[0.7rem]"
+                        data-active={cocoa === pct}
+                        aria-pressed={cocoa === pct}
+                        onClick={() => pickCocoa(cocoa === pct ? null : pct)}
+                      >
+                        {pct}%
+                      </button>
+                    ))}
+                  </div>
+                </fieldset>
+
+                <fieldset>
+                  <legend className="mb-2 text-[0.74rem] font-semibold">Dietary</legend>
+                  <div className="flex flex-wrap gap-2">
+                    {dietOptions.map((d) => (
+                      <button
+                        key={d.id}
+                        className="chip !min-h-[34px] !px-3 !text-[0.7rem]"
+                        data-active={diets.includes(d.id)}
+                        aria-pressed={diets.includes(d.id)}
+                        onClick={() => toggle(diets, setDiets, d.id)}
+                      >
+                        {d.label}
+                      </button>
+                    ))}
+                  </div>
+                </fieldset>
+
+                <fieldset>
+                  <legend className="mb-2 text-[0.74rem] font-semibold">Occasion</legend>
+                  <div className="flex flex-wrap gap-2">
+                    {occasions.map((o) => (
+                      <button
+                        key={o.id}
+                        className="chip !min-h-[34px] !px-3 !text-[0.7rem]"
+                        data-active={occasion.includes(o.id)}
+                        aria-pressed={occasion.includes(o.id)}
+                        onClick={() => toggle(occasion, setOccasion, o.id)}
+                      >
+                        {o.label}
+                      </button>
+                    ))}
+                  </div>
+                </fieldset>
+
+                <fieldset>
+                  <legend className="mb-2 text-[0.74rem] font-semibold">Price</legend>
+                  <div className="flex flex-wrap gap-2">
+                    {priceBands.map((b) => (
+                      <button
+                        key={b.id}
+                        className="chip !min-h-[34px] !px-3 !text-[0.7rem]"
+                        data-active={band === b.id}
+                        aria-pressed={band === b.id}
+                        onClick={() => setBand(band === b.id ? null : b.id)}
+                      >
+                        {b.label}
+                      </button>
+                    ))}
+                  </div>
+                </fieldset>
+              </div>
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+                <p className="text-[0.72rem] text-cocoa/60">
+                  Need help choosing?{' '}
+                  <a href="/contact" className="font-semibold underline underline-offset-4">
+                    Ask us
+                  </a>
+                </p>
+                <div className="flex items-center gap-3">
+                  {activeCount > 0 && (
+                    <button onClick={reset} className="text-[0.72rem] text-cocoa/65 underline underline-offset-2">
+                      Clear all
+                    </button>
+                  )}
+                  <button
+                    onClick={() => setShowFilters(false)}
+                    className="chip !min-h-[34px] !px-4 !text-[0.72rem]"
+                    data-active="true"
+                  >
+                    Show {filtered.length}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
       <section className="bg-cream pad-x pb-24 pt-8 text-cocoa on-cream">
-        <div className="shell grid gap-8 lg:grid-cols-[220px_1fr] lg:gap-12">
-          {/* filters */}
-          <aside
-            className={cn('lg:block', showFilters ? 'block' : 'hidden')}
-            aria-label="Product filters"
-          >
-            <div className="lg:sticky lg:top-[calc(var(--header-h)+70px)]">
-              <div className="flex items-center justify-between">
-                <p className="text-[0.68rem] uppercase tracking-[0.18em] text-cocoa/50">Refine</p>
-                {activeCount > 0 && (
-                  <button onClick={reset} className="text-[0.7rem] text-cocoa/60 underline underline-offset-2">
-                    Clear all
-                  </button>
-                )}
-              </div>
-
-              <fieldset className="mt-6">
-                <legend className="mb-3 text-[0.78rem] font-semibold">Cocoa %</legend>
-                <div className="flex flex-wrap gap-2">
-                  {[45, 52, 64, 68, 70, 78].map((pct) => (
-                    <button
-                      key={pct}
-                      className="chip !min-h-[34px] !px-3 !text-[0.7rem]"
-                      data-active={params.get('cocoa') === String(pct)}
-                      onClick={() =>
-                        setParams((sp) => {
-                          sp.get('cocoa') === String(pct) ? sp.delete('cocoa') : sp.set('cocoa', String(pct))
-                          return sp
-                        })
-                      }
-                    >
-                      {pct}%
-                    </button>
-                  ))}
-                </div>
-              </fieldset>
-
-              <fieldset className="mt-6">
-                <legend className="mb-3 text-[0.78rem] font-semibold">Dietary</legend>
-                <div className="flex flex-wrap gap-2">
-                  {dietOptions.map((d) => (
-                    <button
-                      key={d.id}
-                      className="chip !min-h-[34px] !px-3 !text-[0.7rem]"
-                      data-active={diets.includes(d.id)}
-                      aria-pressed={diets.includes(d.id)}
-                      onClick={() => toggle(diets, setDiets, d.id)}
-                    >
-                      {d.label}
-                    </button>
-                  ))}
-                </div>
-              </fieldset>
-
-              <fieldset className="mt-6">
-                <legend className="mb-3 text-[0.78rem] font-semibold">Occasion</legend>
-                <div className="flex flex-wrap gap-2">
-                  {occasions.map((o) => (
-                    <button
-                      key={o.id}
-                      className="chip !min-h-[34px] !px-3 !text-[0.7rem]"
-                      data-active={occasion.includes(o.id)}
-                      aria-pressed={occasion.includes(o.id)}
-                      onClick={() => toggle(occasion, setOccasion, o.id)}
-                    >
-                      {o.label}
-                    </button>
-                  ))}
-                </div>
-              </fieldset>
-
-              <fieldset className="mt-6">
-                <legend className="mb-3 text-[0.78rem] font-semibold">Price</legend>
-                <div className="flex flex-col items-start gap-2">
-                  {priceBands.map((b) => (
-                    <button
-                      key={b.id}
-                      className="chip !min-h-[34px] !px-3 !text-[0.7rem]"
-                      data-active={band === b.id}
-                      aria-pressed={band === b.id}
-                      onClick={() => setBand(band === b.id ? null : b.id)}
-                    >
-                      {b.label}
-                    </button>
-                  ))}
-                </div>
-              </fieldset>
-
-              <div className="mt-8 rounded-xl border border-cocoa/15 p-4">
-                <p className="text-[0.74rem] leading-relaxed text-cocoa/65">
-                  Need help choosing? Tell us who it is for and we will suggest three.
-                </p>
-                <a href="/contact" className="mt-2 inline-block text-[0.74rem] font-semibold underline underline-offset-4">
-                  Ask us
-                </a>
-              </div>
-            </div>
-          </aside>
-
+        <div className="shop-frame">
           <div>
             <div className="mb-5 flex items-baseline justify-between gap-4">
               <p className="tnum text-[0.78rem] text-cocoa/55" aria-live="polite">
                 {filtered.length} product{filtered.length === 1 ? '' : 's'}
               </p>
-              <div className="flex items-center gap-2 lg:hidden">
-                <label htmlFor="sort-m" className="text-[0.7rem] text-cocoa/50">
-                  Sort
-                </label>
-                <select
-                  id="sort-m"
-                  value={sort}
-                  onChange={(e) => setSort(e.target.value as typeof sort)}
-                  className="field !min-h-[36px] !w-auto !rounded-full !border-cocoa/18 !py-1 !text-[0.72rem]"
-                >
-                  <option value="featured">Featured</option>
-                  <option value="low">Price ↑</option>
-                  <option value="high">Price ↓</option>
-                </select>
-              </div>
             </div>
 
             {filtered.length === 0 ? (
@@ -286,7 +311,7 @@ export default function Shop() {
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:gap-x-6 lg:grid-cols-3">
+              <div className="shop-grid">
                 {filtered.map((p, i) => (
                   <div
                     key={p.id}

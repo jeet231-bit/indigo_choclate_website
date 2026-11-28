@@ -60,7 +60,7 @@ export const collections = [
     slug: 'gifting',
     name: 'Gifting',
     kicker: 'Boxed and ribboned',
-    accent: '#E07A2F',
+    accent: '#7A5468',
     blurb: 'Hampers assembled to order, tied with silk ribbon, sent with a handwritten note.',
   },
 ] as const

@@ -75,7 +75,7 @@ export function ShelfSection() {
                 </div>
               }
             >
-              <ShelfCanvas products={SHELF_PRODUCTS} onOpen={(p) => setOpenId(p.id)} />
+              <ShelfCanvas products={SHELF_PRODUCTS} onOpen={(p) => setOpenId(p.id)} activeId={openId} />
             </Suspense>
           ) : (
             <ShelfCarousel products={SHELF_PRODUCTS} onOpen={(p) => setOpenId(p.id)} activeId={openId} />

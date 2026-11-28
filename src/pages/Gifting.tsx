@@ -19,7 +19,7 @@ export default function Gifting() {
 
       <header className="relative overflow-hidden bg-cocoa pad-x pb-16 pt-[calc(var(--header-h)+3.5rem)]">
         <div className="pointer-events-none absolute -right-20 top-10 h-[380px] w-[380px] opacity-30">
-          <ProductArt art="hamper" accent="#E07A2F" />
+          <ProductArt art="hamper" accent="#7A5468" />
         </div>
         <div className="shell relative">
           <p className="eyebrow">Gifting</p>

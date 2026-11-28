@@ -40,17 +40,42 @@ export default function Home() {
 function IntroBand() {
   return (
     <section className="relative bg-cream pad-x py-20 text-cocoa md:py-28 on-cream">
-      <div className="shell grid gap-10 md:grid-cols-[1fr_1.25fr] md:gap-16">
+      <div className="shell grid gap-12 md:grid-cols-[1fr_1.25fr] md:items-center md:gap-16">
         <div>
           <p className="eyebrow !text-cocoa/55">{site.originsLine}</p>
-          <div className="mt-5 flex items-center gap-4">
-            <div className="arch h-[120px] w-[92px] shrink-0 overflow-hidden bg-ganache">
-              <ProductArt art="bar" accent="#C9A45C" />
+          <Reveal>
+            <div className="relative mt-6 max-w-[380px]">
+              <div className="arch-deep relative aspect-[4/5] overflow-hidden bg-ganache shadow-[0_30px_60px_-30px_rgba(30,18,12,0.55)]">
+                <ProductArt art="bar" accent="#C9A45C" />
+              </div>
+              {/* stamped seal, overlapping the arch */}
+              <div className="absolute bottom-10 right-2 grid h-24 w-24 place-items-center rounded-full border border-gold/50 bg-cream text-center shadow-[0_12px_30px_-12px_rgba(30,18,12,0.45)] md:-right-8">
+                <span className="text-[0.56rem] font-semibold uppercase leading-[1.5] tracking-[0.18em] text-cocoa/70">
+                  Hand
+                  <br />
+                  tempered
+                  <br />
+                  <span className="text-gold">Kochi</span>
+                </span>
+              </div>
+              <p className="mt-4 max-w-[30ch] text-[0.78rem] leading-relaxed text-cocoa/60">
+                Every bar is poured, tapped and wrapped by hand.
+              </p>
             </div>
-            <p className="max-w-[16ch] text-[0.74rem] leading-relaxed text-cocoa/55">
-              Every bar is poured, tapped and wrapped by hand.
-            </p>
-          </div>
+          </Reveal>
+          <dl className="mt-8 grid max-w-[380px] grid-cols-2 border-t border-cocoa/14 text-[0.74rem]">
+            {[
+              ['Cocoa from', 'Idukki, Kerala'],
+              ['Made in', 'Kochi, by hand'],
+              ['Ingredients', 'Two, sometimes three'],
+              ['Batches', 'Small, dated'],
+            ].map(([k, v], i) => (
+              <div key={k} className={`border-b border-cocoa/14 py-3 ${i % 2 === 0 ? 'pr-4' : 'border-l pl-4'}`}>
+                <dt className="text-[0.58rem] uppercase tracking-[0.16em] text-cocoa/45">{k}</dt>
+                <dd className="mt-1 text-cocoa/80">{v}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
         <div>
           <MaskLines
@@ -290,7 +315,7 @@ function EnquiryBands() {
 
         <div className="relative overflow-hidden pad-x py-16 lg:py-24">
           <div className="pointer-events-none absolute -right-16 bottom-0 h-52 w-52 opacity-20">
-            <ProductArt art="hamper" accent="#E07A2F" />
+            <ProductArt art="hamper" accent="#7A5468" />
           </div>
           <p className="eyebrow !text-cocoa/55">Retail & distribution</p>
           <MaskLines
@@ -490,7 +515,7 @@ function Instagram() {
     { art: 'bar' as const, accent: '#C9A45C', cap: 'Tempering, 8am' },
     { art: 'bonbons' as const, accent: '#B8344F', cap: 'Raspberry season' },
     { art: 'praline' as const, accent: '#8DA35B', cap: 'Pistachio, stone-ground' },
-    { art: 'hamper' as const, accent: '#E07A2F', cap: 'Ready for Diwali' },
+    { art: 'hamper' as const, accent: '#7A5468', cap: 'Ready for Diwali' },
   ]
   return (
     <section className="bg-cocoa pad-x py-20 md:py-24">

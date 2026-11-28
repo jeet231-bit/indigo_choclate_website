@@ -2,21 +2,37 @@ import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { RoundedBox } from '@react-three/drei'
 import * as THREE from 'three'
+import { useReducedMotion } from 'framer-motion'
 import type { Product } from '../data/products'
 import { useMotionTier } from './useMotionTier'
 import { useNearViewport, useDocumentVisible } from './useNearViewport'
-import { wrapperCanvasCached } from './shelfWrapper'
+import { faceAspect, isBoxArt, makeFaceCanvas, wrapperCanvasCached } from './shelfWrapper'
 
 /**
  * Full-bleed 3D shelf (full tier only).
- * - First product's left edge aligns with the `.shell` content column left edge.
- * - Drag clamped so the first item cannot pass the left edge and the last cannot pass the right edge.
- * - Desktop shows ~3.5 items across content width; tablet ~2.5. Product height ~60% of canvas height.
+ * - An endless rail: boxes drift right → left on their own and wrap around.
+ *   The drift pauses on hover, while dragging, for a moment after any manual
+ *   input, while a product panel is open, and entirely under reduced motion.
+ * - Drag / horizontal wheel / ← → move the rail; click (or Enter) opens a box:
+ *   it comes forward, spins once and the side panel opens.
+ * - Desktop shows ~3.5 items across content width; tablet ~2.5.
  * - Hover tilt capped at 8 deg (0.14 rad); at rest every box faces straight forward.
  * - Full-bleed 100vw container with 6% CSS edge fade mask.
+ *
+ * Note: no pointer capture on the wrapper — capturing the pointer there
+ * retargets the click away from the canvas, so r3f never saw it.
  */
-export function ShelfCanvas({ products, onOpen }: { products: Product[]; onOpen: (p: Product) => void }) {
+export function ShelfCanvas({
+  products,
+  onOpen,
+  activeId,
+}: {
+  products: Product[]
+  onOpen: (p: Product) => void
+  activeId: string | null
+}) {
   const { dpr } = useMotionTier()
+  const reduce = useReducedMotion()
   const { ref, near } = useNearViewport<HTMLDivElement>('60%')
   const visible = useDocumentVisible()
   const [ready, setReady] = useState(false)
@@ -24,13 +40,44 @@ export function ShelfCanvas({ products, onOpen }: { products: Product[]; onOpen:
   const drag = useRef({ active: false, startX: 0, lastX: 0, moved: 0, velocity: 0 })
   const offset = useRef(0)
   const target = useRef(0)
+  const lastInput = useRef(-Infinity)
   const [kbIndex, setKbIndex] = useState(0)
   const api = useRef<{ focus: (i: number) => void; open: (i: number) => void } | null>(null)
+  const n = products.length
+
+  const touch = () => {
+    lastInput.current = performance.now()
+  }
+
+  // drag tracking on window, so the canvas still receives its own click
+  useEffect(() => {
+    const onMove = (e: PointerEvent) => {
+      const d = drag.current
+      if (!d.active) return
+      const dx = e.clientX - d.lastX
+      d.lastX = e.clientX
+      d.moved += Math.abs(dx)
+      d.velocity = dx
+      target.current -= dx * 0.0085
+      lastInput.current = performance.now()
+    }
+    const onUp = () => {
+      drag.current.active = false
+    }
+    window.addEventListener('pointermove', onMove, { passive: true })
+    window.addEventListener('pointerup', onUp)
+    window.addEventListener('pointercancel', onUp)
+    return () => {
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerup', onUp)
+      window.removeEventListener('pointercancel', onUp)
+    }
+  }, [])
 
   return (
     <div
       ref={ref}
-      className="relative w-screen"
+      className="relative w-screen select-none"
       style={{ marginLeft: 'calc(50% - 50vw)', touchAction: 'pan-y' }}
       role="group"
       aria-label="Signature collections shelf"
@@ -38,12 +85,14 @@ export function ShelfCanvas({ products, onOpen }: { products: Product[]; onOpen:
       onKeyDown={(e) => {
         if (e.key === 'ArrowRight') {
           e.preventDefault()
-          const next = Math.min(products.length - 1, kbIndex + 1)
+          touch()
+          const next = (kbIndex + 1) % n
           setKbIndex(next)
           api.current?.focus(next)
         } else if (e.key === 'ArrowLeft') {
           e.preventDefault()
-          const next = Math.max(0, kbIndex - 1)
+          touch()
+          const next = (kbIndex - 1 + n) % n
           setKbIndex(next)
           api.current?.focus(next)
         } else if (e.key === 'Enter' || e.key === ' ') {
@@ -53,28 +102,15 @@ export function ShelfCanvas({ products, onOpen }: { products: Product[]; onOpen:
       }}
       onPointerDown={(e) => {
         drag.current = { active: true, startX: e.clientX, lastX: e.clientX, moved: 0, velocity: 0 }
-        ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
-      }}
-      onPointerMove={(e) => {
-        const d = drag.current
-        if (!d.active) return
-        const dx = e.clientX - d.lastX
-        d.lastX = e.clientX
-        d.moved += Math.abs(dx)
-        d.velocity = dx
-        target.current -= dx * 0.0085
-      }}
-      onPointerUp={() => {
-        drag.current.active = false
-      }}
-      onPointerCancel={() => {
-        drag.current.active = false
+        touch()
       }}
       onWheel={(e) => {
         if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
           target.current += e.deltaX * 0.006
+          touch()
         } else if (e.shiftKey) {
           target.current += e.deltaY * 0.006
+          touch()
         }
       }}
     >
@@ -117,6 +153,9 @@ export function ShelfCanvas({ products, onOpen }: { products: Product[]; onOpen:
                 setHovered={setHovered}
                 onOpen={onOpen}
                 api={api}
+                activeId={activeId}
+                autoplay={!reduce}
+                lastInput={lastInput}
               />
             </Suspense>
           </Canvas>
@@ -124,7 +163,7 @@ export function ShelfCanvas({ products, onOpen }: { products: Product[]; onOpen:
       </div>
       <div className="pad-x shell pointer-events-none mt-1 flex items-center justify-between text-[0.62rem] uppercase tracking-[0.16em] text-milk/35">
         <span>Drag · scroll · ← →</span>
-        <span>Tap a bar to open it</span>
+        <span>Tap a box to open it</span>
       </div>
       <p className="sr-only" aria-live="polite">
         {products[kbIndex]?.title}
@@ -142,14 +181,32 @@ type RailProps = {
   setHovered: (id: string | null) => void
   onOpen: (p: Product) => void
   api: React.MutableRefObject<{ focus: (i: number) => void; open: (i: number) => void } | null>
+  activeId: string | null
+  autoplay: boolean
+  lastInput: React.MutableRefObject<number>
 }
 
-function Rail({ products, offset, target, drag, hovered, setHovered, onOpen, api }: RailProps) {
-  const group = useRef<THREE.Group | null>(null)
-  const [focused, setFocused] = useState<number | null>(null)
-  const { viewport, size } = useThree()
+/** Pause the drift this long after any drag, wheel or key input (ms). */
+const RESUME_AFTER = 2200
 
-  // Compute world-space content column edges so item 0 aligns with the `.shell` left edge.
+function Rail({
+  products,
+  offset,
+  target,
+  drag,
+  hovered,
+  setHovered,
+  onOpen,
+  api,
+  activeId,
+  autoplay,
+  lastInput,
+}: RailProps) {
+  const slots = useRef<(THREE.Group | null)[]>([])
+  const { viewport, size } = useThree()
+  const focused = activeId ? products.findIndex((p) => p.id === activeId) : -1
+
+  // Compute world-space content column edges so item 0 starts at the `.shell` left edge.
   const contentPx = Math.min(size.width * 0.92, 1320)
   const contentRatio = contentPx / Math.max(1, size.width)
   const contentWorldW = viewport.width * contentRatio
@@ -159,53 +216,79 @@ function Rail({ products, offset, target, drag, hovered, setHovered, onOpen, api
   const itemH = viewport.height * 0.62
   const barW = Math.min(spacing * 0.78, itemH * 0.74)
   const startX = leftEdge + barW / 2
-  const maxOffset = Math.max(0, (products.length - 1) * spacing + barW - contentWorldW)
+  const loop = products.length * spacing
+  // wrap window: one slot beyond each edge of the full-bleed canvas
+  const wrapLo = -viewport.width / 2 - spacing
+
+  // nearest rail offset that brings item i to the first slot
+  const offsetFor = (i: number) => {
+    const base = i * spacing
+    return base + Math.round((target.current - base) / loop) * loop
+  }
 
   useEffect(() => {
     api.current = {
       focus: (i: number) => {
-        target.current = Math.max(0, Math.min(maxOffset, i * spacing))
+        target.current = offsetFor(i)
       },
       open: (i: number) => {
-        setFocused(i)
-        target.current = Math.max(0, Math.min(maxOffset, i * spacing))
+        target.current = offsetFor(i)
         onOpen(products[i])
       },
     }
-  }, [api, maxOffset, onOpen, products, spacing, target])
+  })
 
   useFrame((_, delta) => {
+    const d = Math.min(0.05, delta)
     if (!drag.current.active) {
       target.current -= drag.current.velocity * 0.018
       drag.current.velocity *= 0.88
       if (Math.abs(drag.current.velocity) < 0.02) drag.current.velocity = 0
     }
-    target.current = Math.max(0, Math.min(maxOffset, target.current))
-    offset.current += (target.current - offset.current) * Math.min(1, delta * 8)
-    if (group.current) group.current.position.x = -offset.current
+
+    // gentle right → left drift
+    const idle = performance.now() - lastInput.current > RESUME_AFTER
+    if (autoplay && idle && !drag.current.active && hovered === null && focused < 0) {
+      target.current += spacing * 0.26 * d
+    }
+
+    offset.current += (target.current - offset.current) * Math.min(1, d * 8)
+
+    for (let i = 0; i < products.length; i++) {
+      const g = slots.current[i]
+      if (!g) continue
+      const raw = startX + i * spacing - offset.current
+      g.position.x = ((((raw - wrapLo) % loop) + loop) % loop) + wrapLo
+    }
   })
 
   return (
-    <group ref={group}>
+    <group>
       {products.map((p, i) => (
-        <ShelfItem
+        <group
           key={p.id}
-          product={p}
-          x={startX + i * spacing}
-          barW={barW}
-          itemH={itemH}
-          hovered={hovered === p.id}
-          onHover={(h) => setHovered(h ? p.id : null)}
-          onSelect={() => {
-            if (drag.current.moved > 8) return
-            setFocused(i)
-            onOpen(p)
+          ref={(el) => {
+            slots.current[i] = el
           }}
-          focused={focused === i}
-        />
+        >
+          <ShelfItem
+            product={p}
+            x={0}
+            barW={barW}
+            spacing={spacing}
+            itemH={itemH}
+            hovered={hovered === p.id}
+            onHover={(h) => setHovered(h ? p.id : null)}
+            onSelect={() => {
+              if (drag.current.moved > 8) return
+              onOpen(p)
+            }}
+            focused={focused === i}
+          />
+        </group>
       ))}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[startX + ((products.length - 1) * spacing) / 2, -itemH / 2 - 0.08, 0]}>
-        <planeGeometry args={[products.length * spacing + 4, 2.2]} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -itemH / 2 - 0.08, 0]}>
+        <planeGeometry args={[viewport.width + 6, 2.2]} />
         <meshStandardMaterial color="#3a2418" roughness={0.88} metalness={0.05} />
       </mesh>
     </group>
@@ -216,6 +299,7 @@ function ShelfItem({
   product,
   x,
   barW,
+  spacing,
   itemH,
   hovered,
   focused,
@@ -225,6 +309,7 @@ function ShelfItem({
   product: Product
   x: number
   barW: number
+  spacing: number
   itemH: number
   hovered: boolean
   focused: boolean
@@ -240,8 +325,20 @@ function ShelfItem({
     return t
   }, [canvas])
   useEffect(() => () => texture.dispose(), [texture])
+  // redraw the face once the brand fonts are in, so the wordmark isn't in Georgia
+  useEffect(() => {
+    let alive = true
+    document.fonts?.ready.then(() => {
+      if (!alive) return
+      makeFaceCanvas(product, canvas.width, canvas)
+      texture.needsUpdate = true
+    })
+    return () => {
+      alive = false
+    }
+  }, [product, canvas, texture])
 
-  const isBox = product.art === 'bonbons' || product.art === 'hamper' || product.art === 'corporate'
+  const isBox = isBoxArt(product)
   const spin = useRef(0)
   const spinFrom = useRef<number | null>(null)
 
@@ -273,17 +370,22 @@ function ShelfItem({
     g.scale.z += (s - g.scale.z) * Math.min(1, delta * 8)
   })
 
-  const w = isBox ? barW * 1.05 : barW
-  const h = isBox ? itemH * 0.92 : itemH
+  // size each item to its face artwork so the texture is never stretched
+  const w = isBox ? Math.min(barW * 1.5, spacing * 0.9) : barW
+  const h = w / faceAspect(product)
   const d = isBox ? 0.55 : 0.18
+  const y = -itemH / 2 + h / 2 // stand on the shelf floor
 
   return (
-    <group ref={group} position={[x, 0, 0]}>
-      <mesh
+    <group ref={group} position={[x, y, 0]}>
+      <RoundedBox
+        args={[w, h, d]}
+        radius={0.03}
+        smoothness={3}
         onPointerOver={(e) => {
           e.stopPropagation()
           onHover(true)
-          document.body.style.cursor = 'grab'
+          document.body.style.cursor = 'pointer'
         }}
         onPointerOut={() => {
           onHover(false)
@@ -294,16 +396,14 @@ function ShelfItem({
           onSelect()
         }}
       >
-        <RoundedBox args={[w, h, d]} radius={0.03} smoothness={3}>
-          <meshPhysicalMaterial
-            map={texture}
-            roughness={0.55}
-            metalness={0.05}
-            clearcoat={0.25}
-            clearcoatRoughness={0.5}
-          />
-        </RoundedBox>
-      </mesh>
+        <meshPhysicalMaterial
+          map={texture}
+          roughness={0.55}
+          metalness={0.05}
+          clearcoat={0.25}
+          clearcoatRoughness={0.5}
+        />
+      </RoundedBox>
 
       {focused && (
         <group position={[w / 2, h / 2, d / 2 + 0.004]}>

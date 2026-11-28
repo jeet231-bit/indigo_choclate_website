@@ -668,6 +668,50 @@ select.field {
   to { opacity: 1; transform: translateX(0); }
 }
 
+/* ---------- product studio set: one backdrop for every product image ---------- */
+.studio-set {
+  background:
+    radial-gradient(110% 70% at 24% 6%, rgba(156, 102, 60, 0.55) 0%, rgba(156, 102, 60, 0) 58%),
+    linear-gradient(180deg, #3b2417 0%, #2a190f 62%, #22140c 100%);
+}
+
+@keyframes studioIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ---------- shop: cards never wider than ~340px ---------- */
+.shop-frame {
+  width: 100%;
+  margin-inline: auto;
+}
+@media (min-width: 640px) {
+  .shop-frame { max-width: calc(2 * 340px + 24px); }
+}
+@media (min-width: 1024px) {
+  .shop-frame { max-width: calc(3 * 340px + 2 * 24px); }
+}
+@media (min-width: 1440px) {
+  .shop-frame { max-width: calc(4 * 340px + 3 * 24px); }
+}
+
+/* plain CSS on purpose: Tailwind orders a min-[1440px] variant before lg, so lg would win */
+.shop-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 12px;
+  row-gap: 32px;
+}
+@media (min-width: 640px) {
+  .shop-grid { column-gap: 24px; row-gap: 40px; }
+}
+@media (min-width: 1024px) {
+  .shop-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 1440px) {
+  .shop-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 

@@ -240,8 +240,12 @@ export function CartDrawer() {
         className="absolute right-0 top-0 flex h-full w-full max-w-[430px] flex-col bg-cream text-cocoa"
         style={{
           transform: isOpen ? 'translateX(0)' : 'translateX(102%)',
-          transition: 'transform .72s var(--ease-out-expo)',
-          boxShadow: '-30px 0 80px rgba(0,0,0,.25)',
+          // closed: no shadow (it used to bleed a dark band onto the page's right edge) and fully hidden
+          visibility: isOpen ? 'visible' : 'hidden',
+          transition: isOpen
+            ? 'transform .72s var(--ease-out-expo), box-shadow .3s ease'
+            : 'transform .72s var(--ease-out-expo), box-shadow .3s ease, visibility 0s linear .72s',
+          boxShadow: isOpen ? '-30px 0 80px rgba(0,0,0,.25)' : 'none',
         }}
       >
         <div className="flex items-center justify-between border-b border-cocoa/12 px-6 py-5">

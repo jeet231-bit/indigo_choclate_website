@@ -1,8 +1,8 @@
 import { useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import ProductArt from './ProductArt'
+import { StudioImage } from './StudioImage'
 import { formatINR, type Product } from '../data/products'
-import { cn, prefersReduced, useCursor, useInViewOnce, useMagnetic } from '../lib/motion'
+import { cn, prefersReduced, useCursor, useInViewOnce } from '../lib/motion'
 import { useCart } from '../store/cart'
 
 /* ---------------- reveal ---------------- */
@@ -150,134 +150,128 @@ export function SectionHead({
 }
 
 /* ---------------- product card ---------------- */
+/** Indian veg mark: green square, green dot. Fixed 14px on every card. */
+export function VegDot() {
+  return (
+    <span
+      className="grid h-3.5 w-3.5 shrink-0 place-items-center rounded-[2px] border border-[#2f7d3a] bg-cream"
+      title="Vegetarian"
+      role="img"
+      aria-label="Vegetarian"
+    >
+      <span className="h-1.5 w-1.5 rounded-full bg-[#2f7d3a]" />
+    </span>
+  )
+}
+
 export function ProductCard({ product, index = 0, compact = false }: { product: Product; index?: number; compact?: boolean }) {
-  const [hover, setHover] = useState(false)
-  const ref = useRef<HTMLAnchorElement | null>(null)
-  const cardRef = useRef<HTMLDivElement | null>(null)
+  const archRef = useRef<HTMLDivElement | null>(null)
+  const layerRef = useRef<HTMLDivElement | null>(null)
   const cursor = useCursor()
   const { add } = useCart()
-  const btnRef = useMagnetic<HTMLButtonElement>(0.18)
+  const [added, setAdded] = useState(false)
 
+  const href = `/product/${product.slug}`
+  const meta = [product.cocoa != null ? `${product.cocoa}%` : null, product.weight || null].filter(Boolean).join(' · ')
+
+  const quickAdd = () => {
+    add(product, 1)
+    setAdded(true)
+    window.setTimeout(() => setAdded(false), 1400)
+  }
+
+  // desktop hover: image lifts 4px, the product turns ≤2° toward the cursor
+  const onEnter = (e: PointerEvent) => {
+    if (e.pointerType !== 'mouse') return
+    cursor.set({ label: 'View' })
+    if (!prefersReduced() && archRef.current) archRef.current.style.transform = 'translateY(-4px)'
+  }
   const onMove = (e: PointerEvent) => {
-    const el = cardRef.current
-    if (!el || prefersReduced()) return
+    const el = archRef.current
+    if (e.pointerType !== 'mouse' || !el || !layerRef.current || prefersReduced()) return
     const r = el.getBoundingClientRect()
-    const px = (e.clientX - r.left) / r.width
-    const py = (e.clientY - r.top) / r.height
-    el.style.setProperty('--mx', `${px * 100}%`)
-    el.style.setProperty('--my', `${py * 100}%`)
-    el.style.transform = `perspective(900px) rotateY(${(px - 0.5) * 7}deg) rotateX(${(0.5 - py) * 6}deg) translateY(-4px)`
+    const px = (e.clientX - r.left) / r.width - 0.5
+    const deg = Math.max(-2, Math.min(2, px * 4))
+    layerRef.current.style.transform = `rotate(${deg.toFixed(2)}deg)`
   }
   const onLeave = () => {
-    setHover(false)
     cursor.reset()
-    const el = cardRef.current
-    if (el) el.style.transform = 'perspective(900px) rotateY(0) rotateX(0) translateY(0)'
+    if (archRef.current) archRef.current.style.transform = ''
+    if (layerRef.current) layerRef.current.style.transform = ''
   }
 
   return (
-    <article className="group relative">
+    <article className="group relative mx-auto w-full max-w-[340px]">
       <div
-        ref={cardRef}
+        ref={archRef}
+        onPointerEnter={onEnter}
         onPointerMove={onMove}
-        onPointerEnter={() => {
-          setHover(true)
-          cursor.set({ label: 'View' })
-        }}
         onPointerLeave={onLeave}
         className="relative transition-transform duration-500"
-        style={{ transitionTimingFunction: 'var(--ease-out-expo)', willChange: 'transform' }}
+        style={{ transitionTimingFunction: 'var(--ease-out-expo)' }}
       >
-        <Link
-          ref={ref}
-          to={`/product/${product.slug}`}
-          className="block"
-          aria-label={`${product.title}, ${formatINR(product.price)}`}
-        >
-          <div className="arch sheen relative aspect-[4/5] overflow-hidden bg-ganache">
-            <div
-              className="art-layer absolute inset-0"
-              style={{
-                opacity: hover && !prefersReduced() ? 0 : 1,
-                transform: hover && !prefersReduced() ? 'scale(1.04)' : 'scale(1)',
-                transition: 'opacity .6s var(--ease-out-expo), transform 1s var(--ease-out-expo)',
-              }}
-            >
-              <ProductArt art={product.art} accent={product.accent} />
-            </div>
-            <div
-              className="art-layer absolute inset-0"
-              style={{
-                opacity: hover && !prefersReduced() ? 1 : 0,
-                transform: hover && !prefersReduced() ? 'scale(1)' : 'scale(1.06)',
-                transition: 'opacity .6s var(--ease-out-expo), transform 1.1s var(--ease-out-expo)',
-                background: 'linear-gradient(160deg,#2b1a10,#1b100a)',
-              }}
-            >
-              <ProductArt art={product.art} accent={product.accent} variant="open" />
-            </div>
-
-            {/* top meta */}
-            <div className="absolute inset-x-0 top-0 flex items-start justify-between p-4">
-              <span className="rounded-full bg-cocoa/55 px-2.5 py-1 text-[0.6rem] uppercase tracking-[0.14em] text-cream/85 backdrop-blur-sm">
-                {product.collection}
-              </span>
-              {product.diet.includes('vegetarian') && (
-                <span
-                  className="grid h-5 w-5 place-items-center rounded-[3px] border border-[#2f7d3a] bg-cream/90"
-                  title="Vegetarian"
-                  aria-label="Vegetarian"
-                >
-                  <span className="h-2 w-2 rounded-full bg-[#2f7d3a]" />
-                </span>
-              )}
-            </div>
-
-            {/* quick add */}
-            <div
-              className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2"
-              style={{
-                transform: hover && !prefersReduced() ? 'translateY(0)' : 'translateY(12px)',
-                opacity: hover && !prefersReduced() ? 1 : 0,
-                transition: 'all .45s var(--ease-out-expo)',
-              }}
-            >
-              <button
-                ref={btnRef}
-                onClick={(e) => {
-                  e.preventDefault()
-                  add(product, 1)
-                }}
-                className="btn flex-1 !min-h-[42px] !text-[0.72rem]"
-                tabIndex={hover ? 0 : -1}
-              >
-                Quick add · {formatINR(product.price)}
-              </button>
-            </div>
+        <Link to={href} className="block" aria-label={`${product.title}, ${formatINR(product.price)}`}>
+          <div className="arch relative aspect-[4/5] overflow-hidden">
+            <StudioImage product={product} layerRef={layerRef} />
           </div>
         </Link>
+
+        {/* desktop: pill fades in on hover (and on keyboard focus) */}
+        <button
+          type="button"
+          onClick={quickAdd}
+          className="absolute bottom-3 left-1/2 hidden min-h-[40px] -translate-x-1/2 translate-y-2 items-center whitespace-nowrap rounded-full bg-cream px-5 text-[0.74rem] font-semibold text-cocoa opacity-0 shadow-[0_8px_20px_-8px_rgba(0,0,0,0.5)] transition-all duration-300 hover:bg-gold focus-visible:translate-y-0 focus-visible:opacity-100 group-hover:translate-y-0 group-hover:opacity-100 [@media(hover:hover)]:inline-flex"
+          aria-label={`Add ${product.title} to cart`}
+        >
+          {added ? 'Added ✓' : 'Add to cart'}
+        </button>
+
+        {/* touch: a small "+" at the bottom right */}
+        <button
+          type="button"
+          onClick={quickAdd}
+          className="absolute bottom-3 right-3 grid h-9 w-9 place-items-center rounded-full bg-cream text-[1.15rem] leading-none text-cocoa shadow-[0_6px_16px_-6px_rgba(0,0,0,0.55)] active:scale-95 [@media(hover:hover)]:hidden"
+          aria-label={`Add ${product.title} to cart`}
+        >
+          {added ? '✓' : '+'}
+        </button>
       </div>
 
-      <div className="mt-4 flex items-start justify-between gap-3">
-        <div>
-          <h3 className="text-[0.95rem] font-semibold leading-snug">
-            <Link to={`/product/${product.slug}`} className="link-u">
+      <div className="mt-3.5">
+        <div className="flex items-start justify-between gap-3">
+          <h3
+            className="text-[1.05rem] leading-[1.15] sm:text-[1.2rem]"
+            style={{ fontFamily: 'var(--font-display)', letterSpacing: '-0.01em' }}
+          >
+            <Link to={href} className="link-u">
               {product.title}
             </Link>
           </h3>
-          <p className="mt-1 text-[0.74rem] opacity-55">{product.subtitle}</p>
-          {!compact && (
-            <p className="mt-1.5 text-[0.7rem] opacity-45">
-              {product.cocoa ? `${product.cocoa}% cocoa · ` : ''}
-              {product.weight}
+          <div className="shrink-0 text-right font-sans">
+            <p className="tnum text-[0.92rem] font-semibold leading-tight">
+              {product.compareAt ? (
+                <span className="mr-1.5 hidden text-[0.72rem] font-normal line-through opacity-40 sm:inline">
+                  {formatINR(product.compareAt)}
+                </span>
+              ) : null}
+              {formatINR(product.price)}
             </p>
-          )}
+            {product.compareAt ? (
+              <p className="tnum text-[0.66rem] line-through opacity-40 sm:hidden">{formatINR(product.compareAt)}</p>
+            ) : null}
+            <p className="mt-0.5 text-[0.62rem] opacity-45">GST incl.</p>
+          </div>
         </div>
-        <div className="text-right">
-          <p className="tnum text-[0.9rem] font-semibold">{formatINR(product.price)}</p>
-          {product.compareAt && (
-            <p className="tnum text-[0.7rem] opacity-40 line-through">{formatINR(product.compareAt)}</p>
-          )}
+        {!compact && <p className="mt-1 line-clamp-1 text-[0.76rem] opacity-60">{product.subtitle}</p>}
+        <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[0.68rem]">
+          {product.diet.includes('vegetarian') && <VegDot />}
+          <span
+            className="whitespace-nowrap rounded-full border px-2 py-0.5 text-[0.58rem] uppercase tracking-[0.12em] opacity-75"
+            style={{ borderColor: 'color-mix(in srgb, currentColor 28%, transparent)' }}
+          >
+            {product.collection}
+          </span>
+          {meta ? <span className="tnum whitespace-nowrap opacity-55">{meta}</span> : null}
         </div>
       </div>
       <span className="sr-only">Item {index + 1}</span>
