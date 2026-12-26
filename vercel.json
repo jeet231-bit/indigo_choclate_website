@@ -1,0 +1,85 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/legal/:doc(privacy|terms|shipping|returns|cancellation)",
+      "destination": "/legal",
+      "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/shop",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/gifting",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/corporate",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/wholesale",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/story",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/contact",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/checkout",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/legal",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/styleguide",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/product/idukki-70-dark-bar",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/product/sea-salt-caramel-bonbons",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/product/pistachio-praline-bar",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/product/festive-gift-hamper",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/product/sugar-free-dark-bar",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/product/corporate-box-custom",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/product/raspberry-rose-bonbons",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/product/hazelnut-crunch-bar",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/product/nine-piece-custom-box",
+      "destination": "/index.html"
+    }
+  ]
+}

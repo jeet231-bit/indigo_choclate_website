@@ -29,7 +29,7 @@ export default function Styleguide() {
       <header className="bg-cocoa pad-x pb-12 pt-[calc(var(--header-h)+3rem)]">
         <div className="shell">
           <p className="eyebrow">Design system</p>
-          <MaskLines lines={[<>The <em className="em">house</em> rules</>]} className="display mt-3 text-[clamp(2.4rem,6vw,4.6rem)]" />
+          <MaskLines as="h1" lines={[<>The <em className="em">house</em> rules</>]} className="display mt-3 text-[clamp(2.4rem,6vw,4.6rem)]" />
           <p className="lede mt-4">
             One reference for colour, type, controls and motion. Built so the look survives new pages, new products
             and new people.
@@ -111,7 +111,7 @@ export default function Styleguide() {
             <div className="mt-6">
               <p className="field-label">Filter chips</p>
               <div className="flex flex-wrap gap-2">
-                {['vegan', 'sugar-free', 'nut-free', 'gifting'].map((c) => (
+                {['vegan', 'sugar-free', 'gluten-free', 'gifting'].map((c) => (
                   <button key={c} className="chip" data-active={chip === c} onClick={() => setChip(c)}>
                     {c}
                   </button>

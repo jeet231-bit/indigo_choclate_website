@@ -7,7 +7,6 @@ import { HeatSafeBadge } from '../components/UI'
 import { PageMeta } from '../lib/seo'
 import { useCart, type Order } from '../store/cart'
 import { cn, track } from '../lib/motion'
-import { isPreview } from '../content/business'
 
 const states = [
   'Andhra Pradesh', 'Assam', 'Bihar', 'Chhattisgarh', 'Delhi', 'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh',
@@ -21,21 +20,19 @@ const slots = [
   { id: 'dated', label: 'Choose a date', note: 'We will schedule dispatch so it lands that day' },
 ]
 
-const payments = [
-  { id: 'upi', label: 'UPI', note: 'GPay, PhonePe, Paytm' },
-  { id: 'card', label: 'Credit / debit card', note: 'Visa, Mastercard, RuPay' },
-  { id: 'netbanking', label: 'Net banking', note: 'All major Indian banks' },
-  { id: 'cod', label: 'Cash on delivery', note: '₹40 handling fee · select pincodes' },
+const giftNotes = [
+  { id: 'none', label: 'No note' },
+  { id: 'handwritten', label: 'Handwritten card (+₹0)' },
+  { id: 'digital', label: 'Email the recipient' },
 ]
 
-const steps = ['Contact', 'Address', 'Delivery', 'Payment']
+const steps = ['Contact', 'Address', 'Delivery', 'Finish']
 
 export default function Checkout() {
   const { lines, subtotal, gstIncluded, placeOrder, count } = useCart()
   const nav = useNavigate()
   const [step, setStep] = useState(0)
   const [slot, setSlot] = useState('standard')
-  const [payment, setPayment] = useState('upi')
   const [form, setForm] = useState({
     email: '',
     phone: '',
@@ -48,14 +45,14 @@ export default function Checkout() {
     state: 'Kerala',
     pincode: '',
     noteOption: 'none',
+    deliveryDate: '',
   })
   const [errors, setErrors] = useState<Record<string, string>>({})
-  const [processing, setProcessing] = useState(false)
+  const [finishing, setFinishing] = useState(false)
 
   const slotFee = slot === 'express' ? 180 : 0
-  const codFee = payment === 'cod' ? 40 : 0
   const shipping = subtotal >= site.freeShippingThreshold ? 0 : 99
-  const total = subtotal + shipping + slotFee + codFee
+  const total = subtotal + shipping + slotFee
 
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     setForm((f) => ({ ...f, [k]: e.target.value }))
@@ -74,6 +71,7 @@ export default function Checkout() {
       if (!form.city.trim()) e.city = 'Add your city.'
       if (!/^[1-9]\d{5}$/.test(form.pincode)) e.pincode = 'Add a valid 6-digit pincode.'
     }
+    if (which === 2 && slot === 'dated' && !form.deliveryDate) e.deliveryDate = 'Pick a delivery date.'
     setErrors(e)
     return Object.keys(e).length === 0
   }
@@ -84,37 +82,33 @@ export default function Checkout() {
     setStep((s) => Math.min(3, s + 1))
   }
 
-  const pay = () => {
-    if (!validate(1)) {
-      setStep(1)
-      return
-    }
-    setProcessing(true)
-    // Mock Razorpay-style flow. Replace with razorpay.createOrder + handler.
-    setTimeout(() => {
-      const order: Order = {
-        id: `KAA-${Math.floor(1000 + Math.random() * 9000)}`,
-        lines,
-        subtotal,
-        shipping: shipping + slotFee + codFee,
-        gst: gstIncluded,
-        total,
-        name: `${form.firstName} ${form.lastName}`.trim(),
-        email: form.email,
-        phone: form.phone,
-        address: `${form.address1}${form.address2 ? ', ' + form.address2 : ''}${form.landmark ? ', near ' + form.landmark : ''}`,
-        city: form.city,
-        state: form.state,
-        pincode: form.pincode,
-        slot: slots.find((s) => s.id === slot)?.label ?? '',
-        payment: payments.find((p) => p.id === payment)?.label ?? '',
-        placedAt: new Date().toISOString(),
+  const finish = () => {
+    for (const s of [0, 1, 2]) {
+      if (!validate(s)) {
+        setStep(s)
+        return
       }
-      track('purchase', { transaction_id: order.id, value: total, currency: 'INR', items: lines.length })
-      placeOrder(order)
-      setProcessing(false)
-      nav(`/order/${order.id}`)
-    }, 1500)
+    }
+    // Concept store: nothing is charged or sent. Contact and address details are
+    // dropped here on purpose; only the cart and the choices reach the summary.
+    const label = slots.find((s) => s.id === slot)?.label ?? ''
+    const date =
+      slot === 'dated'
+        ? new Date(`${form.deliveryDate}T00:00`).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })
+        : ''
+    const order: Order = {
+      id: `KAA-${Math.floor(1000 + Math.random() * 9000)}`,
+      lines,
+      subtotal,
+      shipping: shipping + slotFee,
+      gst: gstIncluded,
+      total,
+      delivery: date || label,
+      giftNote: giftNotes.find((o) => o.id === form.noteOption)?.label ?? '',
+    }
+    setFinishing(true)
+    placeOrder(order)
+    nav(`/order/${order.id}`)
   }
 
   const summary = useMemo(
@@ -144,7 +138,7 @@ export default function Checkout() {
             <Row label="Subtotal" value={formatINR(subtotal)} />
             <Row label="Shipping" value={shipping === 0 ? 'Free' : formatINR(shipping)} />
             {slotFee > 0 && <Row label="Express" value={formatINR(slotFee)} />}
-            {codFee > 0 && <Row label="COD handling" value={formatINR(codFee)} />}
+            
             <Row label="GST (18%, included)" value={formatINR(gstIncluded)} muted />
           </div>
           <div className="mt-3 flex items-baseline justify-between border-t border-cocoa/14 pt-3">
@@ -162,15 +156,20 @@ export default function Checkout() {
         </div>
       </aside>
     ),
-    [lines, subtotal, shipping, slotFee, codFee, gstIncluded, total],
+    [lines, subtotal, shipping, slotFee, gstIncluded, total],
   )
+
+  // the cart empties just before the summary page loads; don't flash "Your box is empty"
+  if (finishing) return <div className="min-h-[80vh] bg-cocoa" aria-hidden />
 
   if (count === 0) {
     return (
+      <>
+      <PageMeta title="Checkout" description="The demo checkout for Kaaru, a concept store. No payment is taken and no order is placed." />
       <div className="grid min-h-[80vh] place-items-center bg-cream pad-x text-cocoa on-cream">
         <div className="text-center">
           <p className="eyebrow !text-cocoa/50">Checkout</p>
-          <p className="display mt-3 text-[2.4rem] leading-tight">Your box is empty.</p>
+          <h1 className="display mt-3 text-[2.4rem] leading-tight">Your box is empty.</h1>
           <p className="mx-auto mt-3 max-w-[34ch] text-[0.88rem] text-cocoa/60">
             Add a bar or build a nine-piece box, and we will meet you back here.
           </p>
@@ -180,12 +179,13 @@ export default function Checkout() {
           </div>
         </div>
       </div>
+      </>
     )
   }
 
   return (
     <>
-      <PageMeta title="Checkout" description="Complete your order — contact, Indian delivery address, delivery slot and payment." />
+      <PageMeta title="Checkout" description="The demo checkout for Kaaru, a concept store. No payment is taken and no order is placed." />
       <div className="bg-cream pad-x pb-24 pt-[calc(var(--header-h)+2rem)] text-cocoa on-cream">
         <div className="shell">
           <div className="flex flex-wrap items-baseline justify-between gap-3">
@@ -246,7 +246,7 @@ export default function Checkout() {
                     </div>
                   </div>
                   <p className="mt-3 text-[0.7rem] text-cocoa/45">
-                    We use your mobile only for delivery updates. No marketing texts unless you opt in.
+                    This is a demo, so made-up details are fine. Nothing you type here is sent or saved.
                   </p>
                 </section>
               )}
@@ -289,16 +289,13 @@ export default function Checkout() {
                     <fieldset className="sm:col-span-2">
                       <legend className="field-label">Gift note</legend>
                       <div className="flex flex-wrap gap-2">
-                        {[
-                          { id: 'none', label: 'No note' },
-                          { id: 'handwritten', label: 'Handwritten card (+₹0)' },
-                          { id: 'digital', label: 'Email the recipient' },
-                        ].map((o) => (
+                        {giftNotes.map((o) => (
                           <button
                             key={o.id}
                             type="button"
                             className="chip"
                             data-active={form.noteOption === o.id}
+                            aria-pressed={form.noteOption === o.id}
                             onClick={() => setForm((f) => ({ ...f, noteOption: o.id }))}
                           >
                             {o.label}
@@ -344,8 +341,9 @@ export default function Checkout() {
                   {slot === 'dated' && (
                     <div className="mt-4">
                       <label className="field-label" htmlFor="ck-date">Preferred delivery date</label>
-                      <input id="ck-date" type="date" className="field" min={new Date().toISOString().slice(0, 10)} />
-                      <p className="mt-1 text-[0.7rem] text-cocoa/45">We will confirm by email; festive dates book out early.</p>
+                      <input id="ck-date" type="date" className="field" value={form.deliveryDate} onChange={set('deliveryDate')} min={new Date().toISOString().slice(0, 10)} aria-invalid={!!errors.deliveryDate} />
+                      {errors.deliveryDate && <p className="mt-1 text-[0.72rem] text-raspberry">{errors.deliveryDate}</p>}
+                      <p className="mt-1 text-[0.7rem] text-cocoa/45">Shown on the summary at the end of the demo.</p>
                     </div>
                   )}
                   <div className="mt-5 rounded-xl bg-gold/10 p-4 text-[0.78rem] leading-relaxed text-cocoa/70">
@@ -357,80 +355,30 @@ export default function Checkout() {
               )}
 
               {step === 3 && (
-                <section aria-label="Payment" style={{ animation: 'fadeUp .5s var(--ease-out-expo)' }}>
-                  <h2 className="display text-[1.6rem]">How would you like to pay?</h2>
-                  <p className="mt-1 text-[0.76rem] text-cocoa/50">
-                    Demo payment — no card is charged and no details are stored.
-                  </p>
-                  <div className="mt-5 space-y-2.5">
-                    {payments.map((p) => (
-                      <label
-                        key={p.id}
-                        className={cn(
-                          'flex cursor-pointer items-center gap-3 rounded-xl border p-4 transition-colors',
-                          payment === p.id ? 'border-cocoa bg-cocoa/[0.04]' : 'border-cocoa/15 hover:border-cocoa/35',
-                        )}
-                      >
-                        <input
-                          type="radio"
-                          name="payment"
-                          value={p.id}
-                          checked={payment === p.id}
-                          onChange={() => setPayment(p.id)}
-                          className="accent-[#1e120c]"
-                        />
-                        <span className="flex-1">
-                          <span className="block text-[0.88rem] font-semibold">{p.label}</span>
-                          <span className="block text-[0.74rem] text-cocoa/55">{p.note}</span>
-                        </span>
-                        <span className="text-[0.62rem] uppercase tracking-[0.12em] text-cocoa/35">Razorpay</span>
-                      </label>
-                    ))}
+                <section aria-label="Finish the demo" style={{ animation: 'fadeUp .5s var(--ease-out-expo)' }}>
+                  <h2 className="display text-[1.6rem]">This is where you would pay.</h2>
+                  <div className="mt-5 rounded-xl border border-gold bg-gold/15 p-5">
+                    <p className="text-[1rem] font-semibold leading-snug">
+                      Concept store: no payment is taken and no order is placed.
+                    </p>
+                    <p className="mt-2 text-[0.84rem] leading-relaxed text-cocoa/70">
+                      Kaaru is a fictional brand, so there are no card or UPI fields here. Finish to see how the last
+                      screen would look.
+                    </p>
                   </div>
-
-                  {payment === 'upi' && (
-                    <div className="mt-4">
-                      <label className="field-label" htmlFor="ck-upi">UPI ID</label>
-                      <input id="ck-upi" className="field" placeholder="yourname@okhdfcbank" />
-                    </div>
-                  )}
-                  {payment === 'card' && (
-                    <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                      <div className="sm:col-span-2">
-                        <label className="field-label" htmlFor="ck-card">Card number</label>
-                        <input id="ck-card" className="field tnum" placeholder="4242 4242 4242 4242" inputMode="numeric" />
-                      </div>
-                      <div>
-                        <label className="field-label" htmlFor="ck-exp">Expiry</label>
-                        <input id="ck-exp" className="field tnum" placeholder="MM / YY" />
-                      </div>
-                      <div>
-                        <label className="field-label" htmlFor="ck-cvv">CVV</label>
-                        <input id="ck-cvv" className="field tnum" placeholder="123" inputMode="numeric" maxLength={4} />
-                      </div>
-                    </div>
-                  )}
-
                   <button
-                    onClick={pay}
-                    disabled={processing}
+                    onClick={finish}
                     className="btn mt-6 w-full !min-h-[52px] !text-[0.86rem]"
                     style={{ background: 'var(--color-cocoa)', color: 'var(--color-cream)' }}
                   >
-                    {processing ? (
-                      <span className="flex items-center gap-2">
-                        <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-cream/30 border-t-cream" />
-                        Confirming with the kitchen…
-                      </span>
-                    ) : (
-                      `Pay ${formatINR(total)}`
-                    )}
+                    Finish the demo
                   </button>
-                  <p className="mt-2 text-center text-[0.68rem] text-cocoa/45">
-                    {isPreview
-                      ? 'Design preview — payment is simulated and no order will be placed.'
-                      : 'By paying you accept our terms and returns policy.'}
-                  </p>
+                  <button
+                    onClick={() => setStep(2)}
+                    className="mt-4 text-[0.78rem] text-cocoa/55 underline underline-offset-4"
+                  >
+                    Back
+                  </button>
                 </section>
               )}
 

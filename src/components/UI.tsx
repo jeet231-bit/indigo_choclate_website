@@ -52,11 +52,12 @@ export function MaskLines({
   return (
     <Tag className={className} ref={ref as never}>
       {lines.map((l, i) => (
-        <span key={i} className="block overflow-hidden pb-[0.08em]">
+        // the mask is padded below the baseline so g, y and p are not cut; the margin gives the space back
+        <span key={i} className="-mb-[0.16em] block overflow-hidden pb-[0.24em] pr-[0.06em]">
           <span
             className="block"
             style={{
-              transform: seen ? 'translateY(0)' : 'translateY(108%)',
+              transform: seen ? 'translateY(0)' : 'translateY(140%)',
               filter: seen ? 'blur(0)' : 'blur(6px)',
               transition: `transform 1.05s var(--ease-out-expo) ${delay + i * 0.08}s, filter .9s ease ${delay + i * 0.08}s`,
             }}
@@ -217,6 +218,15 @@ export function ProductCard({ product, index = 0, compact = false }: { product: 
         </Link>
 
         {/* desktop: pill fades in on hover (and on keyboard focus) */}
+        {product.isBuildable ? (
+          <Link
+            to="/gifting"
+            className="absolute bottom-3 right-3 inline-flex min-h-[36px] items-center whitespace-nowrap rounded-full bg-cream px-4 text-[0.72rem] font-semibold text-cocoa shadow-[0_6px_16px_-6px_rgba(0,0,0,0.55)] hover:bg-gold"
+          >
+            Build a box
+          </Link>
+        ) : (
+        <>
         <button
           type="button"
           onClick={quickAdd}
@@ -235,6 +245,8 @@ export function ProductCard({ product, index = 0, compact = false }: { product: 
         >
           {added ? '✓' : '+'}
         </button>
+        </>
+        )}
       </div>
 
       <div className="mt-3.5">

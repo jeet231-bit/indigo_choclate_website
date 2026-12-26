@@ -6,6 +6,7 @@ import { business } from '../content/business'
 import ProductArt from '../components/ProductArt'
 import { Accordion, HeatSafeBadge, MaskLines, ProductCard, QuantityStepper, Reveal, VegMark } from '../components/UI'
 import { PageMeta } from '../lib/seo'
+import NotFound from './NotFound'
 import { cn, prefersReduced, track, useCursor, useFlyToCart } from '../lib/motion'
 import { useCart } from '../store/cart'
 
@@ -29,7 +30,7 @@ const zoneFromPincode = (pin: string) => {
 export default function ProductPage() {
   const { slug = '' } = useParams()
   const product = getProduct(slug)
-  const { add, openDrawer } = useCart()
+  const { add } = useCart()
   const [qty, setQty] = useState(1)
   const [note, setNote] = useState('')
   const [showNote, setShowNote] = useState(false)
@@ -53,21 +54,14 @@ export default function ProductPage() {
     if (product) track('view_item', { item_id: product.id, item_name: product.title, value: product.price, currency: 'INR' })
   }, [product])
 
-  if (!product) {
-    return (
-      <div className="grid min-h-[70vh] place-items-center bg-cream text-cocoa">
-        <div className="text-center">
-          <p className="display text-[2.4rem]">That bar is not on the counter.</p>
-          <Link to="/shop" className="btn mt-6" style={{ background: 'var(--color-cocoa)', color: 'var(--color-cream)' }}>
-            Back to the shop
-          </Link>
-        </div>
-      </div>
-    )
-  }
+  if (!product) return <NotFound />
 
-  const related = products.filter((p) => p.id !== product.id && p.collection === product.collection).slice(0, 3)
-  const also = related.length ? related : products.filter((p) => p.id !== product.id).slice(0, 3)
+  // same collection first, topped up from the rest so there are always three
+  const others = products.filter((p) => p.id !== product.id)
+  const also = [
+    ...others.filter((p) => p.collection === product.collection),
+    ...others.filter((p) => p.collection !== product.collection),
+  ].slice(0, 3)
   const gstPart = Math.round((product.price * site.gstRate) / (1 + site.gstRate))
 
   const onAdd = () => {
@@ -198,13 +192,14 @@ export default function ProductPage() {
               <div className="flex flex-wrap items-center gap-2">
                 <VegMark />
                 {dietBadges(product).map((b) => (
-                  <span key={b} className="badge-soft">
+                  <span key={b} className="rounded-full border border-cocoa/25 px-2.5 py-1 text-[0.64rem] text-cocoa/75">
                     {b}
                   </span>
                 ))}
               </div>
 
               <MaskLines
+                as="h1"
                 lines={[product.title]}
                 className="display mt-4 text-[clamp(2.1rem,4.4vw,3.4rem)] leading-[0.96]"
               />
@@ -228,6 +223,17 @@ export default function ProductPage() {
 
               <p className="mt-6 max-w-[46ch] text-[0.9rem] leading-relaxed text-cocoa/72">{product.description}</p>
 
+              {product.isBuildable ? (
+                <div className="mt-7">
+                  <Link to="/gifting" className="btn w-full !min-h-[48px]" style={{ background: 'var(--color-cocoa)', color: 'var(--color-cream)' }}>
+                    Choose your pieces
+                  </Link>
+                  <p className="mt-2 text-[0.72rem] text-cocoa/55">
+                    Four, nine or sixteen pieces, with a note if you like.
+                  </p>
+                </div>
+              ) : (
+              <>
               <div className="mt-7 flex flex-wrap items-center gap-3">
                 <QuantityStepper value={qty} onChange={setQty} />
                 <button onClick={onAdd} className="btn flex-1 !min-h-[48px]" style={{ background: 'var(--color-cocoa)', color: 'var(--color-cream)' }}>
@@ -261,6 +267,8 @@ export default function ProductPage() {
                   />
                   <p className="mt-1 text-right text-[0.66rem] text-cocoa/40 tnum">{note.length}/180</p>
                 </div>
+              )}
+              </>
               )}
 
               {/* pincode */}
@@ -318,7 +326,7 @@ export default function ProductPage() {
                     { q: 'Ingredients & allergens', a: <><p>{product.ingredients}</p><p className="mt-2 font-semibold text-cocoa/85">{product.allergens}</p><p className="mt-2">Allergen card included in every box.</p></> },
                     { q: 'Weight, shelf life & storage', a: <p>{product.weight}{product.pieces ? ` · ${product.pieces} pieces` : ''}. {product.shelfLife}. {product.storage}</p> },
                     { q: 'Cocoa & origin', a: <p>{product.cocoa ? `${product.cocoa}% cocoa solids. ` : ''}Cocoa from {site.origin}. HSN {product.hsn} · GST 18% included in the price.</p> },
-                    { q: 'Shipping, heat & returns', a: <p>Pan-India in 2–5 working days, free over {formatINR(site.freeShippingThreshold)}. Chocolate ships with a cool pack; if it arrives softened, chill for 20 minutes before opening. Perishable food is non-returnable unless damaged or incorrect — see our returns policy.</p> },
+                    { q: 'Shipping, heat & returns', a: <p>Pan-India in 2–5 working days, free over {formatINR(site.freeShippingThreshold)}. Chocolate ships with a cool pack; if it arrives softened, chill for 20 minutes before opening. Perishable food is non-returnable unless damaged or incorrect.</p> },
                   ]}
                 />
               </div>
@@ -360,12 +368,18 @@ export default function ProductPage() {
             <p className="truncate text-[0.76rem] font-semibold text-cream">{product.title}</p>
             <p className="tnum text-[0.72rem] text-gold">{formatINR(product.price * qty)}</p>
           </div>
-          <button onClick={onAdd} className="btn !min-h-[44px] shrink-0 !px-5 !text-[0.76rem]">
-            Add to cart
-          </button>
+          {product.isBuildable ? (
+            <Link to="/gifting" className="btn !min-h-[44px] shrink-0 !px-5 !text-[0.76rem]">
+              Choose pieces
+            </Link>
+          ) : (
+            <button onClick={onAdd} className="btn !min-h-[44px] shrink-0 !px-5 !text-[0.76rem]">
+              Add to cart
+            </button>
+          )}
         </div>
       </div>
-      <div className="h-16 md:hidden" />
+      <div className="h-16 min-[861px]:hidden" />
     </>
   )
 }

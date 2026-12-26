@@ -89,19 +89,3 @@ export const mailtoHref = hasEmail ? `mailto:${business.email}` : null
 
 /** "Kochi, Kerala" until a founding year exists. */
 export const originsLine = business.foundingYear ? `Kochi, Kerala · est. ${business.foundingYear}` : 'Kochi, Kerala'
-
-/** FSSAI is legally required to sell food online. Shout while it is missing. */
-export const fssaiMissing = business.fssaiLicence === null
-
-let fssaiWarned = false
-export function warnIfMissingFssai() {
-  if (!fssaiMissing || fssaiWarned || typeof window === 'undefined') return
-  fssaiWarned = true
-  // eslint-disable-next-line no-console
-  console.error(
-    '%c[compliance] FSSAI licence number is not set.',
-    'background:#8b1a1a;color:#fff;padding:4px 8px;font-weight:700;border-radius:4px',
-    '\nKaaru cannot legally sell food online in India without a valid FSSAI licence displayed on the site.',
-    '\nSet business.fssaiLicence in src/content/business.ts. The production build fails until it is set.',
-  )
-}

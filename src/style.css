@@ -25,7 +25,37 @@
 :root {
   color-scheme: dark;
   --grain-opacity: 0.32;
-  --header-h: 76px;
+  /* fixed header = concept line + nav bar; pages offset themselves by the total */
+  --concept-h: 42px;
+  --bar-h: 76px;
+  --header-h: calc(var(--concept-h) + var(--bar-h));
+}
+@media (min-width: 640px) {
+  :root { --concept-h: 30px; }
+}
+
+/* the "this is a concept" line above the nav, on every page */
+.concept-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--concept-h);
+  padding-inline: 1rem;
+  background: var(--color-gold);
+  color: var(--color-cocoa-deep);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+}
+.concept-bar a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.concept-bar a:focus-visible {
+  outline-color: var(--color-cocoa-deep);
+  outline-offset: 1px;
 }
 
 * {
@@ -223,6 +253,16 @@ body.is-light {
   --btn-bg: var(--color-cocoa);
   --btn-fg: var(--color-cream);
   border-color: var(--color-cocoa);
+}
+/* a dark card sitting inside a cream section */
+.on-cream .on-dark .btn-outline {
+  --btn-fg: var(--color-cream);
+  border-color: color-mix(in srgb, var(--color-cream) 32%, transparent);
+}
+.on-cream .on-dark .btn-outline:hover {
+  --btn-bg: var(--color-cream);
+  --btn-fg: var(--color-cocoa);
+  border-color: var(--color-cream);
 }
 .btn-ghost {
   --btn-bg: transparent;
@@ -514,8 +554,10 @@ select.field {
 }
 
 /* sticky mobile add bar */
+.mobile-addbar { display: none; }
 @media (max-width: 860px) {
   .mobile-addbar {
+    display: block;
     position: fixed;
     left: 0; right: 0; bottom: 0;
     z-index: 60;

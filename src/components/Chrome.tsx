@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import { site, whatsappHref } from '../data/site'
+import { concept, site, whatsappHref } from '../data/site'
 import { useCart } from '../store/cart'
 import { cn, lockScroll, prefersReduced } from '../lib/motion'
 import { useScrolled } from '../lib/seo'
@@ -68,7 +68,16 @@ export function Header() {
           ['--hdr-line' as string]: inkLine,
         }}
       >
-        <div className="pad-x shell flex h-[var(--header-h)] items-center justify-between gap-6">
+        <p className="concept-bar">
+          <span>
+            Kaaru is a concept store designed and built by{' '}
+            <a href={concept.authorUrl} target="_blank" rel="noreferrer">
+              {concept.author}
+            </a>
+            . It&rsquo;s not a real shop.
+          </span>
+        </p>
+        <div className="pad-x shell flex h-[var(--bar-h)] items-center justify-between gap-6">
           <Link to="/" className="flex items-baseline gap-2 leading-none" aria-label={`${site.name} home`}>
             <span className="display text-[1.62rem] tracking-[-0.03em]" style={{ color: ink }}>{site.name}</span>
             <span className="hidden text-[0.55rem] tracking-[0.28em] uppercase text-gold/80 min-[480px]:inline">
@@ -220,8 +229,12 @@ export function CartDrawer() {
     prevCount.current = lines.length
   }, [lines.length])
 
+  // focus moves into the cart when it opens, and back to the cart button when it closes
+  const wasOpen = useRef(false)
   useEffect(() => {
     if (isOpen) closeRef.current?.focus()
+    else if (wasOpen.current) document.getElementById('cart-button')?.focus({ preventScroll: true })
+    wasOpen.current = isOpen
   }, [isOpen])
 
   const progress = Math.min(100, (subtotal / site.freeShippingThreshold) * 100)
@@ -378,7 +391,7 @@ export function CartDrawer() {
               Checkout
             </Link>
             <p className="mt-2.5 text-center text-[0.66rem] text-cocoa/45">
-              Inclusive of GST · Insulated packaging · Ships within 48 hours
+              Concept store: no payment is taken and no order is placed.
             </p>
           </div>
         )}
@@ -389,7 +402,9 @@ export function CartDrawer() {
 
 /* ---------------- toast ---------------- */
 export function Toast() {
-  const { toast } = useCart()
+  const { toast: message, isOpen } = useCart()
+  // the open cart already shows what was added, and on phones the toast would cover Checkout
+  const toast = isOpen ? null : message
   return (
     <div
       className="fixed bottom-[84px] left-1/2 z-[100] w-[calc(100%-2rem)] max-w-[380px] -translate-x-1/2 sm:bottom-6 sm:w-auto sm:max-w-none"

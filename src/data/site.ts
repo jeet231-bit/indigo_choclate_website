@@ -7,6 +7,14 @@
  */
 import { business, originsLine } from '../content/business'
 
+/** This is a portfolio concept, not a business. The line runs above the header on every page. */
+export const concept = {
+  author: 'Jeet Panchaal',
+  authorUrl: 'https://jeet-panchaal-portfolio.web.app',
+  description:
+    'Kaaru: a concept online store for a fictional small-batch chocolate brand, designed and built by Jeet Panchaal.',
+} as const
+
 export const site = {
   name: 'Kaaru',
   monogram: 'K',
@@ -27,9 +35,6 @@ export const site = {
   freeShippingThreshold: 1499,
   gstRate: 0.18,
   corporateMoq: 50,
-  social: {
-    instagram: 'https://instagram.com',
-  },
 } as const
 
 export { hasEmail, mailtoHref, hasWhatsApp, whatsappHref } from '../content/business'
@@ -72,4 +77,4 @@ export const facts = [
   { value: 40, label: 'bars per hand-finished batch' },
 ] as const
 
-export const copyrightLine = `© ${new Date().getFullYear()} ${business.registeredName ?? 'Kaaru Chocolate Works'}`
+export const copyrightLine = `© ${new Date().getFullYear()} Jeet Panchaal · Kaaru is a concept store`

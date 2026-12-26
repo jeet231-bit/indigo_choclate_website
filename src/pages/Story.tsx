@@ -17,6 +17,7 @@ export default function Story() {
           <div>
             <p className="eyebrow">Our story</p>
             <MaskLines
+              as="h1"
               lines={[<>A stubborn idea,</>, <>a small <em className="em">kitchen.</em></>]}
               className="display mt-4 text-[clamp(2.6rem,7vw,6rem)]"
             />

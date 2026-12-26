@@ -24,6 +24,7 @@ export default function Gifting() {
         <div className="shell relative">
           <p className="eyebrow">Gifting</p>
           <MaskLines
+            as="h1"
             lines={[<>Give something</>, <>they will <em className="em">remember.</em></>]}
             className="display mt-4 text-[clamp(2.8rem,7vw,6rem)]"
           />

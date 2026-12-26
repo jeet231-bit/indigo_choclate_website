@@ -21,6 +21,7 @@ export default function Contact() {
         <div className="shell">
           <p className="eyebrow">Contact</p>
           <MaskLines
+            as="h1"
             lines={[
               <>Write to us.</>,
               <>
@@ -30,8 +31,8 @@ export default function Contact() {
             className="display mt-4 text-[clamp(2.8rem,7vw,6rem)]"
           />
           <p className="lede mt-6">
-            We are a small team, so replies come from the people who actually make the chocolate. Usually within one
-            working day, Monday to Saturday.
+            In Kaaru&rsquo;s story, replies come from the people who actually make the chocolate. This is a concept
+            store, so the form is only a demo.
           </p>
         </div>
       </header>
@@ -65,7 +66,7 @@ export default function Contact() {
                   <p className="mt-2 text-[1.05rem] font-semibold text-cocoa/80">Use the form on this page</p>
                 )}
                 <p className="mt-1 text-[0.76rem] text-cocoa/55">
-                  {business.openingHours ?? 'We read everything, Monday to Saturday.'}
+                  {business.openingHours ?? 'A demo form. Nothing is sent.'}
                 </p>
               </Reveal>
 
@@ -129,17 +130,9 @@ export default function Contact() {
           <div id="contact-form">
             {sent ? (
               <div className="rounded-2xl border border-cocoa/20 bg-cocoa/[0.04] p-7">
-                <p className="display text-[1.7rem] leading-tight">Message noted.</p>
+                <p className="display text-[1.7rem] leading-tight">Thanks for trying the form.</p>
                 <p className="mt-2 text-[0.86rem] leading-relaxed text-cocoa/65">
-                  This preview does not send anything yet. Use{' '}
-                  {hasEmail ? (
-                    <a href={mailtoHref!} className="underline underline-offset-4">
-                      {business.email}
-                    </a>
-                  ) : (
-                    'the details on this page'
-                  )}{' '}
-                  to reach the studio directly.
+                  Kaaru is a concept store, so your message wasn&rsquo;t sent to anyone and nobody will reply.
                 </p>
                 <button
                   onClick={() => setSent(false)}
@@ -201,7 +194,7 @@ export default function Contact() {
                 </div>
                 <div className="sm:col-span-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <p className="max-w-[38ch] text-[0.66rem] leading-relaxed text-cocoa/45">
-                    We use your details only to answer you.
+                    Concept store: nothing you type here is sent or saved.
                   </p>
                   <button className="btn" style={{ background: 'var(--color-cocoa)', color: 'var(--color-cream)' }}>
                     Send message
@@ -210,7 +203,7 @@ export default function Contact() {
               </form>
             )}
 
-            <div className="mt-8 rounded-2xl bg-ganache p-6 text-cream">
+            <div className="on-dark mt-8 rounded-2xl bg-ganache p-6 text-cream">
               <p className="display text-[1.4rem] leading-tight">Looking for a stockist?</p>
               <p className="mt-2 text-[0.82rem] leading-relaxed text-milk/60">
                 We answer trade enquiries through the wholesale desk.

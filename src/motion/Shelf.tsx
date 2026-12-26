@@ -305,6 +305,9 @@ function ShelfPanel({ product, onClose }: { product: Product | null; onClose: ()
         <p className="mt-1 text-[0.72rem] text-milk/40">{product.notes.join(' · ')}</p>
 
         <div className="mt-6 flex flex-col gap-2">
+          {product.isBuildable ? (
+            <Link to="/gifting" className="btn w-full">Build your box</Link>
+          ) : (
           <button
             className="btn w-full"
             onClick={() => {
@@ -317,6 +320,7 @@ function ShelfPanel({ product, onClose }: { product: Product | null; onClose: ()
           >
             Add to cart · {formatINR(product.price)}
           </button>
+          )}
           <Link to={`/product/${product.slug}`} className="btn btn-outline w-full justify-center">
             View details
           </Link>

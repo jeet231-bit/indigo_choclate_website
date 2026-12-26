@@ -25,6 +25,8 @@ export type Product = {
   hsn: string
   bestseller?: boolean
   isGiftBox?: boolean
+  /** Has no fixed contents: every "add to cart" becomes a link to the box builder. */
+  isBuildable?: boolean
   description: string
   story: string
 }
@@ -44,7 +46,7 @@ export const products: Product[] = [
     price: 480,
     weight: '80 g',
     cocoa: 70,
-    diet: ['gluten-free', 'vegetarian'],
+    diet: ['vegan', 'gluten-free', 'vegetarian'],
     occasion: ['everyday', 'gifting'],
     notes: ['Dried fig', 'Cocoa nib', 'Green cardamom'],
     ingredients:
@@ -156,7 +158,7 @@ export const products: Product[] = [
     price: 520,
     weight: '80 g',
     cocoa: 78,
-    diet: ['sugar-free', 'vegetarian', 'gluten-free'],
+    diet: ['vegan', 'sugar-free', 'vegetarian', 'gluten-free'],
     occasion: ['everyday'],
     notes: ['Roasted cocoa', 'Tobacco leaf', 'Dried cherry'],
     ingredients:
@@ -272,6 +274,7 @@ export const products: Product[] = [
     storage: 'Keep cool at 12–18°C until gifting day.',
     hsn: '18069090',
     isGiftBox: true,
+    isBuildable: true,
     description:
       'Pick nine pieces from our current counter, we nest them in a magnet-close box and tie a ribbon. Add a note and we will write it by hand.',
     story: 'Our most-requested gift: a box that says exactly what the giver wanted it to say.',
@@ -286,26 +289,30 @@ export const boxSizes = [
 
 export const getProduct = (slug: string) => products.find((p) => p.slug === slug)
 
-const NUT = /(peanut|almond|cashew|pistachio|hazelnut|walnut|pecan|macadamia|praline|tree ?nut)/i
+const NUT = /(peanut|almond|cashew|pistachio|hazelnut|walnut|pecan|macadamia|praline|\bnuts?\b)/i
 const MILK = /(milk|dairy|butter|cream|ghee|whey|casein)/i
 const GLUTEN = /(gluten|wheat|barley|rye|malt\b)/i
 const SUGARFREE = /(sugar-free|maltitol|no added sugar)/i
 
 /**
  * Diet badges are DERIVED from the ingredient and allergen text, never hand-set.
- * If a product declares or warns of milk, it can never be labelled vegan;
- * if it mentions any nut or "tree nut" traces, it can never be labelled nut-free.
+ * Vegan is about the recipe: no dairy among the ingredients. Cocoa butter is a
+ * plant fat, and "made in a facility that also handles milk" is an allergen
+ * warning (still shown on the product), not an ingredient.
+ * Nut-free and gluten-free are safety claims, so any trace warning rules them out.
  */
 export function dietFacts(p: Pick<Product, 'ingredients' | 'allergens'>) {
   const hay = `${p.ingredients} ${p.allergens}`
   // If the contents are not fixed we cannot make any diet claim at all.
-  const unknown = /varies|depends on|assortment|selection/i.test(hay)
+  const unknown = /varies|depends on|assort|selection/i.test(hay)
   if (unknown) return { vegan: false, nutFree: false, glutenFree: false, sugarFree: false }
   const nuts = NUT.test(hay)
-  const milk = MILK.test(hay)
+  const recipe = p.ingredients.replace(/made in a facility[^.]*\.?/gi, '').replace(/cocoa butter/gi, '')
+  const declared = (p.allergens.match(/\bcontains [^.]*/gi) ?? []).join(' ')
+  const milk = MILK.test(recipe) || MILK.test(declared)
   const gluten = GLUTEN.test(hay)
   return {
-    vegan: !milk && !nuts,
+    vegan: !milk,
     nutFree: !nuts,
     glutenFree: !gluten,
     sugarFree: SUGARFREE.test(hay),

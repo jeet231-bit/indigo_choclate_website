@@ -23,12 +23,10 @@ const linkGroups = [
     ],
   },
   {
-    title: 'Care',
+    title: 'This site',
     links: [
-      { to: '/legal/shipping', label: 'Shipping' },
-      { to: '/legal/returns', label: 'Returns & refunds' },
-      { to: '/legal/privacy', label: 'Privacy' },
-      { to: '/legal/terms', label: 'Terms' },
+      { to: '/legal', label: 'About this concept' },
+      { to: '/styleguide', label: 'Design system' },
     ],
   },
 ]
@@ -39,7 +37,7 @@ export function Newsletter({ compact = false }: { compact?: boolean }) {
   const submit = (e: FormEvent) => {
     e.preventDefault()
     setSent(true)
-    track('newsletter_signup', { email })
+    track('newsletter_signup')
   }
   return (
     <div className={compact ? '' : 'max-w-[520px]'}>
@@ -66,7 +64,7 @@ export function Newsletter({ compact = false }: { compact?: boolean }) {
       )}
       {sent ? (
         <p className="rounded-xl border border-gold/40 bg-gold/10 px-4 py-3 text-[0.84rem] text-gold">
-          You&rsquo;re on the list. We&rsquo;ll write to {email || 'your inbox'} when something new is ready.
+          Thanks! Kaaru is a concept store, so there is no mailing list and nothing was sent.
         </p>
       ) : (
         <form onSubmit={submit} className="flex flex-col gap-2 sm:flex-row">
@@ -192,9 +190,7 @@ export function Footer() {
         <div className="mt-10 flex flex-col gap-4 border-t border-cream/10 pt-6 text-[0.7rem] text-milk/45 sm:flex-row sm:items-center sm:justify-between">
           <p>{copyrightLine}</p>
           <div className="flex flex-wrap gap-4">
-            <Link to="/legal/privacy" className="hover:text-cream">Privacy</Link>
-            <Link to="/legal/terms" className="hover:text-cream">Terms</Link>
-            <Link to="/legal/cancellation" className="hover:text-cream">Cancellation</Link>
+            <Link to="/legal" className="hover:text-cream">About this concept</Link>
           </div>
         </div>
       </div>

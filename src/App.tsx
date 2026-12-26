@@ -4,7 +4,6 @@ import { CartProvider, useCart } from './store/cart'
 import { CartDrawer, Header, Toast } from './components/Chrome'
 import { Footer, PageWipe, Preloader } from './components/Footer'
 import { DraftPanel } from './components/DraftPanel'
-import { warnIfMissingFssai } from './content/business'
 import { CursorProvider, SmoothScroll, scrollToTop, prefersReduced } from './lib/motion'
 import { SeoProvider } from './lib/seo'
 import { MotionTierProvider } from './motion/useMotionTier'
@@ -34,15 +33,10 @@ function ScrollManager() {
 
 function Shell() {
   const location = useLocation()
-  const { toast } = useCart()
+  const { toast, isOpen } = useCart()
   useEffect(() => {
     document.documentElement.classList.toggle('is-light', false)
   }, [location.pathname])
-
-  // Legally required to sell food online: shout loudly while it is missing.
-  useEffect(() => {
-    warnIfMissingFssai()
-  }, [])
 
   return (
     <SeoProvider>
@@ -52,6 +46,8 @@ function Shell() {
         <ScrollManager />
         <Preloader />
         <PageWipe trigger={location.pathname} />
+        {/* everything behind the open cart is inert, so keyboard focus stays in the dialog */}
+        <div inert={isOpen}>
         <Header />
         <main id="main" key={location.pathname}>
           <Suspense fallback={<RouteFallback />}>
@@ -64,7 +60,7 @@ function Shell() {
               <Route path="/wholesale" element={<Wholesale />} />
               <Route path="/story" element={<Story />} />
               <Route path="/contact" element={<Contact />} />
-              <Route path="/legal/:doc" element={<Legal />} />
+              <Route path="/legal" element={<Legal />} />
               <Route path="/checkout" element={<Checkout />} />
               <Route path="/order/:id" element={<Confirmation />} />
               <Route path="/styleguide" element={<Styleguide />} />
@@ -73,6 +69,7 @@ function Shell() {
           </Suspense>
         </main>
         <Footer />
+        </div>
         <DraftPanel />
         <CartDrawer />
         <Toast />

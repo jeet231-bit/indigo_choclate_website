@@ -31,16 +31,9 @@ export type Order = {
   shipping: number
   gst: number
   total: number
-  name: string
-  email: string
-  phone: string
-  address: string
-  city: string
-  state: string
-  pincode: string
-  slot: string
-  payment: string
-  placedAt: string
+  /** e.g. "Standard delivery", with the chosen date when there is one */
+  delivery: string
+  giftNote: string
 }
 
 type CartCtx = {
@@ -67,6 +60,8 @@ type CartCtx = {
 const Ctx = createContext<CartCtx | null>(null)
 
 const LS_KEY = 'kaaru-cart-v1'
+/** The finished demo order, kept for this tab only. Holds no contact or address details. */
+const ORDER_KEY = 'kaaru-demo-order'
 
 const shippingFor = (subtotal: number) => (subtotal === 0 || subtotal >= site.freeShippingThreshold ? 0 : 99)
 
@@ -81,7 +76,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
   })
   const [isOpen, setIsOpen] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
-  const [order, setOrder] = useState<Order | null>(null)
+  const [order, setOrder] = useState<Order | null>(() => {
+    try {
+      const raw = sessionStorage.getItem(ORDER_KEY)
+      return raw ? (JSON.parse(raw) as Order) : null
+    } catch {
+      return null
+    }
+  })
 
   useEffect(() => {
     localStorage.setItem(LS_KEY, JSON.stringify(lines))
@@ -171,6 +173,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
     order,
     placeOrder: (o) => {
       setOrder(o)
+      try {
+        sessionStorage.setItem(ORDER_KEY, JSON.stringify(o))
+      } catch {
+        /* private mode: the summary just won't survive a refresh */
+      }
       setLines([])
       setIsOpen(false)
     },

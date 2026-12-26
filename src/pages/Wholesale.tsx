@@ -20,7 +20,7 @@ export default function Wholesale() {
     <>
       <PageMeta
         title="Wholesale & distribution"
-        description="Stock Kaaru chocolate in a specialty grocer, café, hotel or through regional distribution. Apply with GSTIN, city and channel type."
+        description="Stock Kaaru chocolate in a specialty grocer, café, hotel or through regional distribution. A demo application form for a concept store."
       />
 
       <header className="bg-cocoa pad-x pb-16 pt-[calc(var(--header-h)+3.5rem)]">
@@ -28,6 +28,7 @@ export default function Wholesale() {
           <div>
             <p className="eyebrow">Wholesale &amp; distribution</p>
             <MaskLines
+              as="h1"
               lines={[<>A shelf that</>, <>keeps <em className="em">giving.</em></>]}
               className="display mt-4 text-[clamp(2.6rem,6.4vw,5.4rem)]"
             />
@@ -57,7 +58,7 @@ export default function Wholesale() {
               <li>Specialty grocers and delis with temperature-controlled shelving.</li>
               <li>Cafés and patisseries that will serve chocolate at 18–20°C.</li>
               <li>Hotels, resorts and airlines with a pastry team.</li>
-              <li>Regional distributors with cold-chain capability and a GSTIN.</li>
+              <li>Regional distributors with cold-chain capability.</li>
             </ul>
           </div>
           <div>
@@ -112,7 +113,7 @@ export default function Wholesale() {
                   </a>
                 </p>
               ) : null}
-              {!hasEmail && !whatsappHref ? <p>Apply below and we will reply within one working week.</p> : null}
+              {!hasEmail && !whatsappHref ? <p>This is a concept store, so the form is only a demo.</p> : null}
             </div>
           </div>
 
@@ -127,13 +128,9 @@ export default function Wholesale() {
               }}
               className="grid gap-4 sm:grid-cols-2"
             >
-              <div>
+              <div className="sm:col-span-2">
                 <label className={label} htmlFor="w-business">Business name</label>
-                <input id="w-business" required className={field} placeholder="Registered name" />
-              </div>
-              <div>
-                <label className={label} htmlFor="w-gstin">GSTIN</label>
-                <input id="w-gstin" required className={field} placeholder="32AABCA1234B1ZP" maxLength={15} />
+                <input id="w-business" required className={field} placeholder="Business name" />
               </div>
               <div>
                 <label className={label} htmlFor="w-contact">Contact name</label>
@@ -174,7 +171,7 @@ export default function Wholesale() {
               </div>
               <div className="sm:col-span-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <p className="max-w-[36ch] text-[0.66rem] leading-relaxed text-milk/40">
-                  Demo form — nothing is sent. GSTIN is required for trade pricing in India.
+                  Concept store: nothing you type here is sent or saved.
                 </p>
                 <button className="btn">Send application</button>
               </div>

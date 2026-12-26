@@ -17,7 +17,7 @@ const fillers = [
 
 export function BoxBuilder({ compact = false }: { compact?: boolean }) {
   const [sizeIdx, setSizeIdx] = useState(1)
-  const [selected, setSelected] = useState<string[]>([])
+  const [selected, setSelected] = useState<(string | null)[]>([])
   const [active, setActive] = useState(0)
   const [note, setNote] = useState('')
   const { addCustom, openDrawer } = useCart()
@@ -31,14 +31,10 @@ export function BoxBuilder({ compact = false }: { compact?: boolean }) {
     setSelected((prev) => prev.slice(0, boxSizes[i].slots))
   }
 
-  const place = (slotIdx: number) => {
+  const place = (slotIdx: number, fillerIdx = active) => {
     setSelected((prev) => {
       const next = [...prev]
-      if (next[slotIdx]) {
-        next[slotIdx] = fillers[active].id
-        return next
-      }
-      next[slotIdx] = fillers[active].id
+      next[slotIdx] = fillers[fillerIdx].id
       return next
     })
   }
@@ -46,8 +42,8 @@ export function BoxBuilder({ compact = false }: { compact?: boolean }) {
   const clearSlot = (slotIdx: number) => {
     setSelected((prev) => {
       const next = [...prev]
-      next.splice(slotIdx, 1)
-      return next.filter(Boolean)
+      next[slotIdx] = null
+      return next
     })
   }
 
@@ -66,7 +62,7 @@ export function BoxBuilder({ compact = false }: { compact?: boolean }) {
       accent: '#E07A2F',
       art: 'hamper',
       note,
-      custom: { pieces: selected, slotCount: size.slots },
+      custom: { pieces: selected.filter((id): id is string => Boolean(id)), slotCount: size.slots },
     })
     openDrawer()
   }
@@ -119,11 +115,10 @@ export function BoxBuilder({ compact = false }: { compact?: boolean }) {
                     onDragOver={(e) => e.preventDefault()}
                     onDrop={(e) => {
                       e.preventDefault()
-                      const idx = Number(e.dataTransfer.getData('text/filler'))
-                      if (!Number.isNaN(idx)) {
-                        setActive(idx)
-                        place(i)
-                      }
+                      const data = e.dataTransfer.getData('text/filler')
+                      if (data === '' || !fillers[Number(data)]) return
+                      setActive(Number(data))
+                      place(i, Number(data))
                     }}
                     className={cn(
                       'group relative aspect-square w-full overflow-hidden rounded-[14px] border transition-all duration-500',
@@ -158,9 +153,9 @@ export function BoxBuilder({ compact = false }: { compact?: boolean }) {
                   </button>
                   {filler && (
                     <button
+                      type="button"
                       onClick={() => clearSlot(i)}
-                      className="absolute -right-1 -top-1 grid h-5 w-5 place-items-center rounded-full bg-cream text-[0.6rem] font-bold text-cocoa opacity-0 shadow transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
-                      style={{ opacity: undefined }}
+                      className="absolute -right-1.5 -top-1.5 grid h-6 w-6 place-items-center rounded-full bg-cream text-[0.8rem] font-bold leading-none text-cocoa shadow transition-colors hover:bg-gold"
                       aria-label={`Remove chocolate from slot ${i + 1}`}
                     >
                       ×

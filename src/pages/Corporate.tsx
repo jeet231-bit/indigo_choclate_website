@@ -10,12 +10,12 @@ import { track } from '../lib/motion'
 export function EnquirySuccess({ kind, onReset }: { kind: string; onReset: () => void }) {
   return (
     <div className="rounded-2xl border border-gold/40 bg-gold/[0.07] p-6">
-      <p className="display text-[1.5rem] leading-tight text-cream">Your {kind} is with us.</p>
+      <p className="display text-[1.5rem] leading-tight text-cream">Thanks for trying the form.</p>
       <p className="mt-2 text-[0.84rem] leading-relaxed text-milk/70">
-        Nothing was sent from this preview. Write to us directly and we will reply within one working day.
+        Kaaru is a concept store, so your {kind} wasn&rsquo;t sent to anyone and nobody will reply.
       </p>
       <button onClick={onReset} className="btn btn-outline mt-4 !min-h-[42px] !text-[0.76rem]">
-        Send another
+        Fill it in again
       </button>
     </div>
   )
@@ -38,6 +38,7 @@ export default function Corporate() {
           <div>
             <p className="eyebrow">For teams, clients &amp; partners</p>
             <MaskLines
+              as="h1"
               lines={[<>Corporate gifting,</>, <>done <em className="em">properly.</em></>]}
               className="display mt-4 text-[clamp(2.6rem,6.4vw,5.6rem)]"
             />
@@ -92,8 +93,7 @@ export default function Corporate() {
             <p className="eyebrow mb-3">Enquiry</p>
             <MaskLines lines={[<>Tell us the shape</>, <>of the <em className="em">order.</em></>]} className="display text-[clamp(1.9rem,3.6vw,2.9rem)]" />
             <p className="mt-5 max-w-[36ch] text-[0.86rem] leading-relaxed text-milk/62">
-              The more you tell us, the more useful our reply. We answer every enquiry by hand, usually within one
-              working day.
+              Quantity, colours, a date and a city: everything a gifting team would need to start.
             </p>
             <div className="mt-6 space-y-2 text-[0.8rem] text-milk/60">
               {hasEmail ? (
@@ -111,7 +111,7 @@ export default function Corporate() {
                 </p>
               ) : null}
               {!hasEmail && !whatsappHref ? (
-                <p>Send the form and we will reply within one working day.</p>
+                <p>This is a concept store, so the form is only a demo.</p>
               ) : null}
             </div>
           </div>
@@ -141,7 +141,7 @@ export default function Corporate() {
               </div>
               <div>
                 <label className={label} htmlFor="c-qty">Quantity</label>
-                <input id="c-qty" type="number" min={site.corporateMoq} step={10} required className={field} placeholder={`${site.corporateMoq}+`} />
+                <input id="c-qty" type="number" min={site.corporateMoq} step={1} required className={field} placeholder={`${site.corporateMoq}+`} />
               </div>
               <div>
                 <label className={label} htmlFor="c-budget">Budget per box (₹)</label>
@@ -161,7 +161,7 @@ export default function Corporate() {
               </div>
               <div className="sm:col-span-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <p className="max-w-[36ch] text-[0.66rem] leading-relaxed text-milk/40">
-                  Demo form — nothing is sent. We never share your details.
+                  Concept store: nothing you type here is sent or saved.
                 </p>
                 <button className="btn">Send enquiry</button>
               </div>

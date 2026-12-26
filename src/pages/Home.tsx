@@ -5,7 +5,7 @@ import { HeatSafeBadge, Marquee, MaskLines, ProductCard, Reveal, SectionHead } f
 import { BoxBuilder } from '../components/BoxBuilder'
 import ProductArt from '../components/ProductArt'
 import { business } from '../content/business'
-import { site } from '../data/site'
+import { concept, site } from '../data/site'
 import { products, formatINR } from '../data/products'
 import { PageMeta } from '../lib/seo'
 import { Walkthrough } from '../motion/Walkthrough'
@@ -16,8 +16,8 @@ export default function Home() {
   return (
     <div id="home-root" className="relative overflow-x-clip">
       <PageMeta
-        title="Kaaru — Slow-made chocolate from Idukki"
-        description="Single-origin Indian chocolate from Idukki, Kerala. Made by hand in small batches in Kochi. Bars, bonbons, gift boxes and corporate hampers."
+        title="Kaaru — a concept chocolate store by Jeet Panchaal"
+        description={concept.description}
       />
 
       <Hero />
@@ -30,7 +30,7 @@ export default function Home() {
       <EnquiryBands />
       <Founder />
       <Reviews />
-      <Instagram />
+      <StudioNotes />
       <NewsletterBand />
     </div>
   )
@@ -509,8 +509,8 @@ function Reviews() {
   )
 }
 
-/* ---------------- instagram ---------------- */
-function Instagram() {
+/* ---------------- studio notes ---------------- */
+function StudioNotes() {
   const tiles = [
     { art: 'bar' as const, accent: '#C9A45C', cap: 'Tempering, 8am' },
     { art: 'bonbons' as const, accent: '#B8344F', cap: 'Raspberry season' },
@@ -520,45 +520,21 @@ function Instagram() {
   return (
     <section className="bg-cocoa pad-x py-20 md:py-24">
       <div className="shell">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="eyebrow mb-3">From the studio</p>
-            <MaskLines
-              lines={[
-                <>
-                  @kaaru<span className="em">chocolate</span>
-                </>,
-              ]}
-              className="display text-[clamp(1.9rem,3.4vw,2.8rem)]"
-            />
-          </div>
-          <a
-            href={site.social.instagram}
-            target="_blank"
-            rel="noreferrer"
-            className="text-[0.78rem] text-milk/60 link-u"
-          >
-            Follow on Instagram
-          </a>
-        </div>
+        <p className="eyebrow mb-3">From the studio</p>
+        <MaskLines
+          lines={[
+            <>
+              Notes from <em className="em">the bench</em>
+            </>,
+          ]}
+          className="display text-[clamp(1.9rem,3.4vw,2.8rem)]"
+        />
         <div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">
           {tiles.map((t, i) => (
-            <a
-              key={i}
-              href={site.social.instagram}
-              target="_blank"
-              rel="noreferrer"
-              className="group relative aspect-square overflow-hidden rounded-[14px] bg-ganache"
-              aria-label={`Instagram: ${t.cap}`}
-            >
-              <div className="absolute inset-0 transition-transform duration-700 group-hover:scale-105">
-                <ProductArt art={t.art} accent={t.accent} />
-              </div>
-              <div className="absolute inset-0 bg-cocoa/25 opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
-              <p className="absolute inset-x-0 bottom-0 translate-y-2 p-3 text-[0.68rem] text-cream/85 opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100">
-                {t.cap}
-              </p>
-            </a>
+            <figure key={i} className="relative aspect-square overflow-hidden rounded-[14px] bg-ganache">
+              <ProductArt art={t.art} accent={t.accent} />
+              <figcaption className="absolute inset-x-0 bottom-0 p-3 text-[0.68rem] text-cream/85">{t.cap}</figcaption>
+            </figure>
           ))}
         </div>
       </div>
@@ -615,7 +591,7 @@ function NewsletterInline() {
     >
       {sent ? (
         <p className="rounded-xl border border-gold/40 bg-gold/10 px-4 py-4 text-[0.86rem] text-gold">
-          You&rsquo;re on the list. Check {email || 'your inbox'} for a note from the studio.
+          Thanks! Kaaru is a concept store, so there is no mailing list and nothing was sent.
         </p>
       ) : (
         <>
@@ -637,7 +613,7 @@ function NewsletterInline() {
             </button>
           </div>
           <p className="mt-2 text-[0.68rem] text-milk/40">
-            Unsubscribe in a click. We never sell your details.
+            Concept store: nothing you type here is sent or saved.
           </p>
         </>
       )}

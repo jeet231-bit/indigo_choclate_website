@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { products, formatINR, dietFacts, type Product } from '../data/products'
 import { collections } from '../data/site'
 import { ProductCard, MaskLines, Reveal } from '../components/UI'
@@ -12,6 +12,13 @@ const dietOptions = [
   { id: 'nut-free', label: 'Nut-free' },
   { id: 'gluten-free', label: 'Gluten-free' },
 ] as const
+
+/** Only offer a diet filter when at least one product qualifies. */
+const matchesDiet = (p: Product, id: string) => {
+  const f = dietFacts(p)
+  return id === 'vegan' ? f.vegan : id === 'sugar-free' ? f.sugarFree : id === 'nut-free' ? f.nutFree : f.glutenFree
+}
+const availableDiets = dietOptions.filter((d) => products.some((p) => matchesDiet(p, d.id)))
 
 const occasions = [
   { id: 'everyday', label: 'Everyday' },
@@ -33,9 +40,13 @@ const priceBands = [
 
 export default function Shop() {
   const [params, setParams] = useSearchParams()
-  const initialCollection = params.get('collection') ?? ''
-  const [collection, setCollection] = useState<string>(initialCollection)
-  const [diets, setDiets] = useState<string[]>(params.get('diet') ? [params.get('diet')!] : [])
+  // collection, diet and cocoa live in the URL, so links, refresh and Back all agree
+  const collection = params.get('collection') ?? ''
+  const dietParam = params.get('diet') ?? ''
+  const diets = useMemo(
+    () => availableDiets.map((d) => d.id as string).filter((id) => dietParam.split(',').includes(id)),
+    [dietParam],
+  )
   const [occasion, setOccasion] = useState<string[]>([])
   const [band, setBand] = useState<string | null>(null)
   const [sort, setSort] = useState<'featured' | 'low' | 'high'>('featured')
@@ -44,7 +55,6 @@ export default function Shop() {
   const cocoa = Number.isFinite(cocoaParam) && cocoaParam > 0 ? cocoaParam : null
 
   const pickCollection = (name: string) => {
-    setCollection(name)
     setParams((p) => {
       name ? p.set('collection', name) : p.delete('collection')
       return p
@@ -56,28 +66,19 @@ export default function Shop() {
       return p
     })
 
-  const toggle = (list: string[], set: (v: string[]) => void, id: string) => {
-    const next = list.includes(id) ? list.filter((x) => x !== id) : [...list, id]
-    set(next)
+  const toggled = (list: string[], id: string) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id])
+  const toggleDiet = (id: string) =>
     setParams((p) => {
-      if (id === 'vegan' || id === 'sugar-free' || id === 'nut-free' || id === 'gluten-free') {
-        next.length ? p.set('diet', next.join(',')) : p.delete('diet')
-      }
+      const next = toggled(diets, id)
+      next.length ? p.set('diet', next.join(',')) : p.delete('diet')
       return p
     })
-  }
 
   const filtered = useMemo(() => {
     let list = products.slice()
     if (collection) list = list.filter((p) => p.collection === collection)
     if (cocoa != null) list = list.filter((p) => p.cocoa === cocoa)
-    if (diets.length)
-      list = list.filter((p) => {
-        const f = dietFacts(p)
-        return diets.every((d) =>
-          d === 'vegan' ? f.vegan : d === 'sugar-free' ? f.sugarFree : d === 'nut-free' ? f.nutFree : f.glutenFree,
-        )
-      })
+    if (diets.length) list = list.filter((p) => diets.every((d) => matchesDiet(p, d)))
     if (occasion.length) list = list.filter((p) => occasion.some((o) => p.occasion.includes(o as never)))
     if (band) {
       const b = priceBands.find((x) => x.id === band)
@@ -91,8 +92,6 @@ export default function Shop() {
   const activeCount = (collection ? 1 : 0) + (cocoa != null ? 1 : 0) + diets.length + occasion.length + (band ? 1 : 0)
 
   const reset = () => {
-    setCollection('')
-    setDiets([])
     setOccasion([])
     setBand(null)
     setParams({})
@@ -110,7 +109,7 @@ export default function Shop() {
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div>
               <p className="eyebrow !text-cocoa/55">The table</p>
-              <MaskLines lines={[<>All <em className="em">chocolate</em></>]} className="display mt-3 text-[clamp(2.8rem,7vw,6rem)]" />
+              <MaskLines as="h1" lines={[<>All <em className="em">chocolate</em></>]} className="display mt-3 text-[clamp(2.8rem,7vw,6rem)]" />
             </div>
             <p className="max-w-[34ch] text-[0.86rem] leading-relaxed text-cocoa/65">
               Everything is made in Kochi and packed within 48 hours of your order. Prices include GST.
@@ -215,13 +214,13 @@ export default function Shop() {
                 <fieldset>
                   <legend className="mb-2 text-[0.74rem] font-semibold">Dietary</legend>
                   <div className="flex flex-wrap gap-2">
-                    {dietOptions.map((d) => (
+                    {availableDiets.map((d) => (
                       <button
                         key={d.id}
                         className="chip !min-h-[34px] !px-3 !text-[0.7rem]"
                         data-active={diets.includes(d.id)}
                         aria-pressed={diets.includes(d.id)}
-                        onClick={() => toggle(diets, setDiets, d.id)}
+                        onClick={() => toggleDiet(d.id)}
                       >
                         {d.label}
                       </button>
@@ -238,7 +237,7 @@ export default function Shop() {
                         className="chip !min-h-[34px] !px-3 !text-[0.7rem]"
                         data-active={occasion.includes(o.id)}
                         aria-pressed={occasion.includes(o.id)}
-                        onClick={() => toggle(occasion, setOccasion, o.id)}
+                        onClick={() => setOccasion((list) => toggled(list, o.id))}
                       >
                         {o.label}
                       </button>
@@ -266,9 +265,9 @@ export default function Shop() {
               <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
                 <p className="text-[0.72rem] text-cocoa/60">
                   Need help choosing?{' '}
-                  <a href="/contact" className="font-semibold underline underline-offset-4">
+                  <Link to="/contact" className="font-semibold underline underline-offset-4">
                     Ask us
-                  </a>
+                  </Link>
                 </p>
                 <div className="flex items-center gap-3">
                   {activeCount > 0 && (
