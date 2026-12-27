@@ -8,10 +8,12 @@ type Props = {
   variant?: 'wrapped' | 'open'
   className?: string
   label?: string
+  /** Carry the background past the square artwork, for frames that are not square. The frame must clip. */
+  bleed?: boolean
 }
 
 /** Hand-drawn, macro-lit chocolate illustrations. No photography, no stock. */
-export default function ProductArt({ art, accent = '#C9A45C', variant = 'wrapped', className, label }: Props) {
+export default function ProductArt({ art, accent = '#C9A45C', variant = 'wrapped', className, label, bleed = false }: Props) {
   const uid = useId().replace(/:/g, '')
   const g = `g${uid}`
   const choc = `c${uid}`
@@ -23,7 +25,7 @@ export default function ProductArt({ art, accent = '#C9A45C', variant = 'wrapped
     <div className={`art-wrap ${className ?? ''}`} aria-hidden={label ? undefined : true} role={label ? 'img' : undefined} aria-label={label}>
       <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <radialGradient id={g} cx="40%" cy="26%" r="78%">
+          <radialGradient id={g} gradientUnits="userSpaceOnUse" cx="160" cy="104" r="312">
             <stop offset="0%" stopColor="#8a5632" />
             <stop offset="48%" stopColor="#4d2f1e" />
             <stop offset="100%" stopColor="#241509" />
@@ -59,7 +61,7 @@ export default function ProductArt({ art, accent = '#C9A45C', variant = 'wrapped
           </filter>
         </defs>
 
-        <rect width="400" height="400" fill={`url(#${g})`} />
+        <rect x={bleed ? -200 : 0} y={bleed ? -200 : 0} width={bleed ? 800 : 400} height={bleed ? 800 : 400} fill={`url(#${g})`} />
         <g filter={`url(#soft${uid})`} opacity="0.7">
           <ellipse cx="205" cy="330" rx="125" ry="26" fill="#0c0603" />
         </g>

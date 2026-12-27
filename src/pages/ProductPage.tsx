@@ -144,12 +144,13 @@ export default function ProductPage() {
                   }}
                 >
                   <ProductArt
+                    bleed
                     art={tab === 'wrapped' ? product.art : gallery[1].art}
                     accent={product.accent}
                     variant={tab === 'open' ? 'open' : 'wrapped'}
                   />
                 </div>
-                <span className="absolute left-4 top-4 rounded-full bg-cocoa/50 px-3 py-1 text-[0.6rem] uppercase tracking-[0.14em] text-cream/85 backdrop-blur-sm">
+                <span className="absolute left-1/2 top-6 -translate-x-1/2 whitespace-nowrap rounded-full bg-cocoa/50 px-3 py-1 text-[0.6rem] uppercase tracking-[0.14em] text-cream/85 backdrop-blur-sm">
                   {product.collection}
                 </span>
                 <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-1.5 rounded-full bg-cocoa/45 p-1 backdrop-blur-sm">
