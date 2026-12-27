@@ -29,7 +29,7 @@ export default function Story() {
           </div>
           <div className="relative hidden aspect-[3/4] max-h-[380px] lg:block">
             <div className="arch-deep h-full w-full overflow-hidden bg-ganache">
-              <ProductArt art="bar" accent="#C9A45C" />
+              <ProductArt bleed art="bar" accent="#C9A45C" />
             </div>
           </div>
         </div>

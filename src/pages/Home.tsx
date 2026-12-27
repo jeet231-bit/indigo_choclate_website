@@ -46,7 +46,7 @@ function IntroBand() {
           <Reveal>
             <div className="relative mt-6 max-w-[380px]">
               <div className="arch-deep relative aspect-[4/5] overflow-hidden bg-ganache shadow-[0_30px_60px_-30px_rgba(30,18,12,0.55)]">
-                <ProductArt art="bar" accent="#C9A45C" />
+                <ProductArt bleed art="bar" accent="#C9A45C" />
               </div>
               {/* stamped seal, overlapping the arch */}
               <div className="absolute bottom-10 right-2 grid h-24 w-24 place-items-center rounded-full border border-gold/50 bg-cream text-center shadow-[0_12px_30px_-12px_rgba(30,18,12,0.45)] md:-right-8">

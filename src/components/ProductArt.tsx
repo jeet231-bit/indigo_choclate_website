@@ -73,7 +73,7 @@ export default function ProductArt({ art, accent = '#C9A45C', variant = 'wrapped
         {art === 'hamper' && <Hamper accent={accent} choc={`url(#${choc})`} shine={`url(#${shine})`} uid={uid} />}
         {art === 'corporate' && <Corporate accent={accent} choc={`url(#${choc})`} shine={`url(#${shine})`} uid={uid} />}
 
-        <rect width="400" height="400" filter={`url(#grain${uid})`} opacity="0.5" fill="transparent" />
+        <rect y={bleed ? -100 : 0} width="400" height={bleed ? 600 : 400} filter={`url(#grain${uid})`} opacity="0.5" fill="transparent" />
       </svg>
     </div>
   )

@@ -154,13 +154,13 @@ export default function Styleguide() {
             <div className="mt-5 grid grid-cols-2 gap-4">
               <div>
                 <div className="arch relative aspect-[4/5] overflow-hidden bg-ganache">
-                  <ProductArt art="bar" accent="#C9A45C" />
+                  <ProductArt bleed art="bar" accent="#C9A45C" />
                 </div>
                 <p className="mt-2 text-[0.7rem] text-cocoa/50">Arch frame (top-rounded)</p>
               </div>
               <div>
                 <div className="relative aspect-[4/5] overflow-hidden rounded-[16px] bg-ganache">
-                  <ProductArt art="bonbons" accent="#B8344F" />
+                  <ProductArt bleed art="bonbons" accent="#B8344F" />
                 </div>
                 <p className="mt-2 text-[0.7rem] text-cocoa/50">Soft card, 16px radius</p>
               </div>
