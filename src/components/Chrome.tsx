@@ -309,7 +309,7 @@ export function CartDrawer() {
               <p className="mt-2 max-w-[24ch] text-[0.84rem] text-cocoa/60">
                 Start with the 70% bar, or build a nine-piece box of your own.
               </p>
-              <Link to="/shop" onClick={closeDrawer} className="btn mt-6">
+              <Link to="/shop" onClick={closeDrawer} className="btn mt-6" style={{ background: 'var(--color-cocoa)', color: 'var(--color-cream)' }}>
                 Shop the collection
               </Link>
             </div>

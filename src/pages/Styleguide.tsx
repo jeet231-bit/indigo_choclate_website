@@ -104,7 +104,7 @@ export default function Styleguide() {
           <div>
             <h2 className="display text-[1.8rem]">Controls</h2>
             <div className="mt-5 flex flex-wrap items-center gap-3">
-              <button className="btn">Primary</button>
+              <button className="btn" style={{ background: 'var(--color-cocoa)', color: 'var(--color-cream)' }}>Primary</button>
               <button className="btn btn-outline">Outline</button>
               <button className="btn-ghost text-[0.82rem] font-semibold">Ghost link</button>
             </div>
