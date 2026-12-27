@@ -4,9 +4,9 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'vite-plus'
 
-// Social sites need absolute image URLs. Vercel provides the production domain at
-// build time, so renaming the project updates these on the next deploy.
-const siteUrl = `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL || 'indigo-choclate-website.vercel.app'}`
+// Social sites need absolute URLs. Fixed on purpose: the old address still works, so Vercel's own
+// production-URL variable could return either one. Change it here if the domain changes.
+const siteUrl = 'https://kaaru-concept.vercel.app'
 
 let outDir = 'dist'
 
